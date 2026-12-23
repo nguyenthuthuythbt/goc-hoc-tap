@@ -218,3 +218,19 @@ input[type=text],textarea{font-size:26px}
 .the small,.nguon,.goi-y-nho,.cau-hoi small{font-size:18px}.the strong{font-size:26px}
 body.nha{background:radial-gradient(circle at 20% 0,#10aa82aa,transparent 45%),radial-gradient(circle at 90% 100%,#086e4ecc,transparent 50%),#04201a;background-attachment:fixed}
 @media(max-width:700px){body{font-size:20px}body:not(.nha) main{margin:8px;padding:14px 12px 24px;border-radius:24px}.buoc button{font-size:15px}.buoc button span{font-size:30px}.bia img{width:70px;height:70px}.cau-hoi{font-size:24px}.lua-chon button{font-size:24px;min-width:110px}}
+
+/* tông xanh dương theo app Ôn thi HSG (cô chọn thay xanh lục) */
+:root{--xanh:#0a63e0;--xanh-nhat:#eaf8ff;--cam:#f5a800;--vang:#ffc83d;--chu:#10264f;--nen:#eaf8ff}
+body,body.nha{background:radial-gradient(900px 520px at 15% 0,#18c4f255,transparent 70%),radial-gradient(800px 520px at 100% 100%,#0a63e066,transparent 70%),linear-gradient(180deg,#05297f,#031a5c 55%,#021240);background-attachment:fixed}
+.top{background:linear-gradient(100deg,#021240,#05297f);border-bottom:2px solid #18c4f266}.sub{color:#a9c3ee}
+body:not(.nha) main{background:linear-gradient(180deg,#f4fbff,var(--nen));border-color:#18c4f2;box-shadow:0 0 38px #18c4f266}
+footer,footer a,body.nha footer,body.nha footer a{color:#a9c3ee}
+h1{color:#062a8f}h2{color:#0a63e0}.dem,.so-cau{color:#0a63e0}
+.bia{background:linear-gradient(135deg,#062a8f,#0a63e0 60%,#18c4f2)}
+.bia h1{color:#fff}
+main .bia a.ve{color:#10264f}
+.buoc button{border-color:#d6e6f7;box-shadow:0 5px 0 #d6e6f7}
+.buoc button.on{border-color:#c98a00;box-shadow:0 5px 0 #a66f00}
+.khung,.the{border-color:#d6e6f7;box-shadow:0 10px 26px #062a8f18}
+.the.co{background:#fff;border-color:#18c4f2}
+.goi-sach{background:#fff2cc}
