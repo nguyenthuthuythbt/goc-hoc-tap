@@ -38,14 +38,9 @@
       const moi = ghiNgay();
       noi(moi ? `🔥 Chuỗi ${chuoi().n} ngày! ` + (ok ? chon(KHEN) : chon(DONG_VIEN)) : chon(ok ? KHEN : DONG_VIEN), !ok);
     },
-    the() {
-      const { n, homNay } = chuoi(), da = new Set(doc()), e = document.createElement("div");
-      e.className = "chao";
-      const tuan = [6, 5, 4, 3, 2, 1, 0].map((i) => { const d = new Date(); d.setDate(d.getDate() - i);
-        return `<li class="${da.has(ngay(i)) ? "co" : ""}"><span>${da.has(ngay(i)) ? "🔥" : ""}</span>${["CN", "T2", "T3", "T4", "T5", "T6", "T7"][d.getDay()]}</li>`; }).join("");
-      const loi = homNay ? "Hôm nay con đã học rồi, giỏi quá!" : n ? "Học một câu để giữ ngọn lửa nhé!" : "Chào con! Mình cùng học nào!";
-      e.innerHTML = `<div class="cu-to">${cu(false)}</div><div><p class="loi">${loi}</p><p class="so-chuoi">🔥 <b>${n}</b> ngày liên tiếp</p><ul class="tuan">${tuan}</ul></div>`;
-      return e;
+    loiChao() {
+      const { n, homNay } = chuoi();
+      return homNay ? "Hôm nay con đã học rồi, giỏi quá!" : n ? "Học một câu để giữ ngọn lửa nhé!" : "Chào con! Mình đi tìm kho báu nhé!";
     }
   };
 })(window);

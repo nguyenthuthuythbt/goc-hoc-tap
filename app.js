@@ -411,17 +411,28 @@
   }
   const baiCua = (m) => m.tap.flatMap((t) => t.chuDe.flatMap((c) => c.bai));
 
-  const MAU_O = ["#22a7e0", "#e8502e", "#3fae4a", "#7a4fd0", "#f7941d", "#e0447f"];
+  // mỗi môn một bạn cú, theo thứ tự trong window.MON (ảnh img/c1…c6.jpg)
+  const CU_MON = [["c4", "#1f8fe0"], ["c2", "#e0432f"], ["c6", "#1f9a58"], ["c5", "#7a3fd0"], ["c3", "#e8820c"], ["c1", "#d63b7c"]];
+  // ⭐ = số phần bài đã làm xong; một môn cứ 3 phần được 1 ngôi sao, nhiều nhất 3
+  const phanXong = (m) => baiCua(m).reduce((n, b) => n + PHAN.filter((p) => doc(`${b.id}:xong:${p[0]}`)).length, 0);
   function trangChu() {
     const cuoi = doc("baiCuoi"), id = window.BAI_HOC[cuoi] ? cuoi : "toan-14", b = timBai(id);
-    app.replaceChildren(window.LINHVAT.the(),
-      el("a", { class: "hoc-tiep", href: "#/bai/" + id }, el("strong", null, window.BAI_HOC[cuoi] ? "▶ HỌC TIẾP" : "▶ VÀO HỌC"), el("small", null, `${b.mon} · ${b.ten}`)),
-      el("div", { class: "grid o-mon" }, window.MON.map((m, i) => {
-        const soan = baiCua(m).filter((x) => window.BAI_HOC[x.id]).length;
-        return el("a", { class: "the mon", href: duongMon(m), style: "background:" + MAU_O[i % MAU_O.length] },
-          el("span", { class: "mon-icon" }, m.icon), el("strong", null, m.ten), el("small", null, `${soan}/${baiCua(m).length} bài`));
+    const xong = window.MON.map(phanXong), tong = xong.reduce((a, x) => a + x, 0);
+    const cup = window.DE_THI.filter((d) => doc("de:" + d.id) >= 8).length;
+    const huy = (chu, ...con) => el("div", { class: "huy" }, chu, ...con);
+    app.replaceChildren(el("div", { class: "vq" },
+      el("div", { class: "vq-dau" }, el("h1", null, "Vương quốc Cú thông thái"),
+        huy(`🔥 ${window.LINHVAT.chuoi().n} ngày`), huy(`⭐ ${tong} sao`),
+        el("div", { class: "huy ruong", title: "Đủ 10 sao mở được một rương" }, `🎁 ${Math.floor(tong / 10)}`, el("u", null, el("s", { style: `width:${(tong % 10) * 10}%` })))),
+      el("div", { class: "vq-chu" }, el("p", { class: "noi-cu" }, window.LINHVAT.loiChao()),
+        el("a", { class: "choi", href: "#/bai/" + id }, window.BAI_HOC[cuoi] ? "▶ HỌC TIẾP" : "▶ VÀO HỌC", el("small", null, `${b.mon} · ${b.ten}`))),
+      el("div", { class: "vq-mon" }, window.MON.map((m, i) => {
+        const [anh, mau] = CU_MON[i % CU_MON.length], sao = Math.min(3, Math.floor(xong[i] / 3));
+        return el("a", { class: "o-cu", href: duongMon(m), style: "--m:" + mau },
+          el("span", { class: "anh" }, el("img", { src: `img/${anh}.jpg`, alt: "" })), el("b", null, m.ten),
+          el("span", { class: "sao", "aria-label": `${sao} trên 3 sao` }, "★".repeat(sao), el("em", null, "★".repeat(3 - sao))));
       })),
-      el("a", { class: "the de-to", href: "#/de" }, el("strong", null, "📝 Luyện đề cuối học kì I"), el("small", null, "Toán và Tiếng Việt · có đếm giờ, máy chấm điểm")));
+      el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề cuối kì · " + (cup ? `con có ${cup} cúp vàng` : "được 8 điểm nhận cúp vàng"))));
   }
 
   function theBai(b) {
