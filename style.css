@@ -187,3 +187,34 @@ img.cu.buon{filter:saturate(.7)}
 @keyframes luon{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){.cu-to{animation:none}}
 @media(max-width:520px){.cu-to{width:92px}}
+
+/* kiểu studio theo app Tiếng Anh cùng cô Thủy: sân khấu xanh lục đậm, viền sáng, nút vàng, chữ to */
+:root{--xanh:#086e4e;--xanh-nhat:#dff7ec;--cam:#f5a800;--vang:#ffd646;--chu:#17302a;--nen:#fff7e1}
+body{font:600 24px/1.55 "Nunito",system-ui,sans-serif;background:radial-gradient(900px 500px at 15% 0,#10aa8266,transparent 70%),radial-gradient(800px 500px at 100% 100%,#2ebe5a40,transparent 70%),#04201a;background-attachment:fixed;min-height:100vh}
+.top{background:#043026;border-bottom:2px solid #66f0c255}.logo{color:#fff}.logo b{color:var(--vang)}.sub{color:#b6f0df}
+body:not(.nha) main{max-width:1180px;margin:18px auto;padding:22px 26px 34px;background:linear-gradient(#fffdf4,var(--nen));border-radius:34px;border:3px solid #66f0c2;box-shadow:0 0 38px #2ee6a855}
+footer,footer a,main footer{color:#b6f0df}
+h1{font-size:40px;color:var(--xanh);font-weight:900}h2{font-size:34px;font-weight:900}h3{font-size:28px}
+.bia{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(120deg,#043026,#086e4e 60%,#10aa82);color:#fff;border-radius:26px;padding:18px 22px;margin-bottom:18px;border:3px solid var(--vang);box-shadow:0 10px 24px #04302655}
+.bia img{width:104px;height:104px;border-radius:50%;border:4px solid var(--vang);object-fit:cover}
+.bia>div{flex:1;min-width:220px}.bia small{color:var(--vang);font-weight:900;font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.bia h1{color:#fff;margin:2px 0 0;font-size:clamp(28px,3.4vw,44px);text-shadow:0 3px 8px #0006}
+main .bia a.ve{color:#04201a;background:var(--vang);border-radius:99px;padding:6px 20px;text-decoration:none;font-weight:900}
+.buoc{gap:10px}
+.buoc button{font-size:19px;font-weight:800;padding:12px 4px;border-radius:22px;border:3px solid #cdeedd;box-shadow:0 5px 0 #cdeedd;background:#fff}
+.buoc button span{font-size:40px}
+.buoc button.on{background:linear-gradient(160deg,#ffe475,#f5a800);border-color:#c98a00;box-shadow:0 5px 0 #a66f00;transform:translateY(-4px)}
+.buoc button.xong:not(.on){border-color:#1fa855;box-shadow:0 5px 0 #1fa855}
+main button{font-weight:800}
+.khung{border:3px solid #b6f0df;border-radius:28px;padding:24px 28px;box-shadow:0 10px 26px #04302618}
+.cau-hoi{font-size:30px;font-weight:900}
+.chips button{font-size:26px;padding:10px 24px}
+.lua-chon button{font-size:28px;min-width:150px;padding:14px 26px;border-width:3px;box-shadow:0 5px 0 #c9d8ea}
+input[type=text],textarea{font-size:26px}
+.chinh,.tabs button.on{background:linear-gradient(160deg,#ffe475,#f5a800);border-color:#c98a00;box-shadow:0 5px 0 #a66f00;color:#3a2600}
+.dieu-huong button{font-size:26px;padding:12px 30px}
+.goi-sach{font-size:22px;background:#fff0c2}
+.phan-hoi{font-size:28px}
+.the small,.nguon,.goi-y-nho,.cau-hoi small{font-size:18px}.the strong{font-size:26px}
+body.nha{background:radial-gradient(circle at 20% 0,#10aa82aa,transparent 45%),radial-gradient(circle at 90% 100%,#086e4ecc,transparent 50%),#04201a;background-attachment:fixed}
+@media(max-width:700px){body{font-size:20px}body:not(.nha) main{margin:8px;padding:14px 12px 24px;border-radius:24px}.buoc button{font-size:15px}.buoc button span{font-size:30px}.bia img{width:70px;height:70px}.cau-hoi{font-size:24px}.lua-chon button{font-size:24px;min-width:110px}}

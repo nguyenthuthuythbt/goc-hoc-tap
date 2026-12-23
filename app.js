@@ -460,7 +460,9 @@
     const b = timBai(id);
     if (!b) return trangChu();
     const d = window.BAI_HOC[id];
-    const dau = [el("p", null, el("a", { href: duongMon(b.m) }, `← ${b.mon}`)), el("small", null, `${b.chuDe}${b.tuan ? " · Tuần " + b.tuan : ""}`), el("h1", null, `Bài ${b.so}: ${b.ten}`)];
+    const dau = [el("div", { class: "bia" }, el("img", { src: "img/cu-dau.jpg", alt: "" }), el("div", null,
+      el("small", null, `${b.mon} · ${b.chuDe}${b.tuan ? " · Tuần " + b.tuan : ""}`), el("h1", null, `Bài ${b.so}: ${b.ten}`)),
+      el("a", { class: "ve", href: duongMon(b.m) }, `← ${b.mon}`))];
     if (!d) {
       app.replaceChildren(...dau, el("div", { class: "khung" },
         el("p", { class: "goi-sach" }, "Bài này đang được soạn. Con có thể đọc trước trong sách."),
