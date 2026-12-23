@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bố mẹ xem – Góc học tập của con</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">🏡 Góc học tập <b>của con</b></a><span class="sub">Bố mẹ xem</span></header>
+<main>
+  <h1>Con đã học gì?</h1>
+  <div id="tienDo"></div>
+
+  <h2>📋 Dán bài đọc, bài chính tả (Tiếng Việt)</h2>
+  <div class="khung">
+    <p><label>Chọn bài<br><select id="chon"></select></label></p>
+    <p><label><b>Bài đọc</b> (mỗi đoạn một dòng)<br><textarea id="baiDoc" rows="10"></textarea></label></p>
+    <p><label>Tác giả bài đọc<br><input type="text" id="tacGia"></label></p>
+    <p><label><b>Bài nghe – viết</b> (mỗi dòng thơ một dòng)<br><textarea id="chinhTa" rows="7"></textarea></label></p>
+    <p><label>Tác giả bài nghe – viết<br><input type="text" id="tacGiaCT"></label></p>
+    <p class="hang"><button type="button" class="chinh" id="luu">Lưu</button><button type="button" id="tai">Tải file bai-doc.js</button></p>
+    <p class="phan-hoi ok" id="bao" aria-live="polite"></p>
+    <p>“Lưu” giữ bài trên máy và trình duyệt này. Muốn giữ lâu dài: tải file rồi chép đè vào thư mục data/lop3.</p>
+  </div>
+</main>
+<script src="data/lop3/muc-luc.js"></script>
+<script src="data/lop3/mon.js"></script>
+<script src="data/lop3/bai-doc.js"></script>
+<script src="data/lop3/t1-b01.js"></script>
+<script src="data/lop3/toan-31.js"></script>
+<script src="data/lop3/mon-nhe.js"></script>
+<script src="data/lop3/t1-b25-26.js"></script>
+<script src="data/lop3/toan-34-36.js"></script>
+<script src="sim.js"></script>
+<script src="data/lop3/toan-14.js"></script>
+<script src="data/lop3/mon-nhe-t14.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const doc = (k) => { try { return JSON.parse(localStorage.getItem("tv3:" + k)); } catch { return null; } };
+  const them = (cha, tag, chu) => { const e = document.createElement(tag); if (chu != null) e.textContent = chu; cha.append(e); return e; };
+  const bai = window.MON.flatMap((m) => m.tap.flatMap((t) => t.chuDe.flatMap((c) => c.bai.map((b) => ({ ...b, mon: m.ten })))))
+    .filter((b) => window.BAI_HOC[b.id]);
+
+  // ----- tiến độ -----
+  let coHoc = false;
+  for (const b of bai) {
+    const id = b.id;
+    const diem = [["Kiểm tra", "kiemTra"], ["Luyện tập", "luyenTap"], ["Hiểu bài", "hieuBai"], ["Thực hành", "thucHanh"], ["Nghe – viết", "chinhTa"]]
+      .map(([ten, k]) => [ten, doc(`${id}:${k}`)]).filter(([, v]) => v != null);
+    const viet = (window.BAI_HOC[id].baiTap || []).map((t, n) => ({ t, bai: doc(`${id}:viet${n}`), diem: doc(`${id}:viet${n}:diem`) })).filter((x) => x.bai);
+    const sai = doc(id + ":sai") || [];
+    if (!diem.length && !viet.length && !sai.length) continue;
+    coHoc = true;
+    const k = them($("tienDo"), "div"); k.className = "khung";
+    them(k, "h3", `${b.mon} – Bài ${b.so}: ${b.ten}`);
+    if (diem.length) them(k, "p", "Điểm lần làm đầu: " + diem.map(([t, v]) => `${t} ${v}/10`).join(" · "));
+    for (const x of viet) {
+      them(k, "p", `✍️ ${x.t.ten}` + (x.diem != null ? ` – máy chấm ${x.diem}/10` : " – chưa nộp")).style.fontWeight = "700";
+      them(k, "p", Object.values(x.bai).join(" | ")).style.whiteSpace = "pre-wrap";
+    }
+    if (sai.length) {
+      them(k, "p", "Câu con làm sai (nên ôn lại):").style.fontWeight = "700";
+      const ul = them(k, "ul"); sai.forEach((q) => them(ul, "li", q));
+    }
+  }
+  if (!coHoc) them($("tienDo"), "p", "Chưa có kết quả nào. Con làm bài xong, điểm sẽ hiện ở đây.").className = "goi-sach";
+
+  // ----- bài đọc -----
+  const O = ["baiDoc", "tacGia", "chinhTa", "tacGiaCT"];
+  const tatCa = Object.assign({}, window.BAI_DOC, doc("baiDoc") || {});
+  for (const b of bai.filter((x) => window.BAI_HOC[x.id].khamPha.trangDoc)) $("chon").add(new Option(`Bài ${b.so}: ${b.ten}`, b.id));
+  function nap() {
+    const id = $("chon").value, d = window.BAI_HOC[id], v = tatCa[id] || {};
+    $("baiDoc").value = v.baiDoc || "";
+    $("chinhTa").value = v.chinhTa || "";
+    $("tacGia").value = v.tacGia ?? d.khamPha.tacGia ?? "";
+    $("tacGiaCT").value = v.tacGiaCT ?? d.thucHanh.chinhTa?.tacGia ?? "";
+    $("bao").textContent = "";
+  }
+  function giu() {
+    const v = {};
+    O.forEach((k) => (v[k] = $(k).value.trim()));
+    tatCa[$("chon").value] = v;
+    try { localStorage.setItem("tv3:baiDoc", JSON.stringify(tatCa)); return true; } catch { return false; }
+  }
+  $("chon").onchange = nap;
+  $("luu").onclick = () => { $("bao").textContent = giu() ? "Đã lưu." : "Trình duyệt không cho lưu."; };
+  $("tai").onclick = () => {
+    giu();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["window.BAI_DOC = " + JSON.stringify(tatCa, null, 2) + ";\n"], { type: "text/javascript" }));
+    a.download = "bai-doc.js";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  nap();
+})();
+</script>
+</body>
+</html>
