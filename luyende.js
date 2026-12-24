@@ -120,7 +120,7 @@
           ket.replaceChildren(el("div", { class: "khung" }, el("p", null, `Máy đã chấm được ${lam(may)} điểm. Còn ${choCham.size} câu viết: bố mẹ / cô đọc gợi ý rồi bấm điểm ở từng câu.`)));
         } else {
           if (doc("de:" + d.id) == null) ghi("de:" + d.id, thang10);
-          g.LINHVAT.noi(thang10 >= 8 ? "Xuất sắc! Cú tặng con một tràng vỗ cánh!" : thang10 >= 5 ? "Khá lắm! Xem lại câu sai nhé." : "Không sao, lần sau mình làm tốt hơn!", thang10 < 5);
+          g.LINHVAT.am(thang10 >= 5); g.LINHVAT.noi(thang10 >= 8 ? "Xuất sắc! Cú tặng con một tràng vỗ cánh!" : thang10 >= 5 ? "Khá lắm! Xem lại câu sai nhé." : "Không sao, lần sau mình làm tốt hơn!", thang10 < 5);
           ket.replaceChildren(el("div", { class: "khung" }, el("div", { class: "diem-to" }, `${thang10}/10`),
             el("p", null, `Điểm lần làm đầu: ${doc("de:" + d.id)}/10.`), el("a", { href: "#/de" }, "← Chọn đề khác")));
         }

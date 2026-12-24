@@ -11,11 +11,11 @@
     return {
       ten: t.tap === 1 ? "Tập một" : "Tập hai",
       chuDe: t.chuDe.map((c) => ({
-        ten: c.ten, icon: c.bieuTuong, onTap: c.onTap,
+        ten: c.ten, icon: c.bieuTuong, onTap: t.tap === 1 ? null : c.onTap,
         bai: c.bai.map(([so, tuan, ten, trang, noi, viet, luyen]) => ({
           id: `${t.tap}-${so}`, so, ten, trang, tuan, sach,
           them: [noi && "🗣️ Nói và nghe: " + noi, "✍️ Viết: " + viet, luyen && "💪 Luyện tập: " + luyen].filter(Boolean)
-        }))
+        })).concat(t.tap === 1 && c.onTap ? [{ id: "1-on" + c.onTap.tuan, so: "ôn", ten: c.onTap.ten, trang: c.onTap.trang, tuan: c.onTap.tuan, sach, them: [] }] : [])
       }))
     };
   });
@@ -25,6 +25,7 @@
   const tn = lamBai("tnxh-", "sgk-tu-nhien-va-xa-hoi-3.4698707453");
   const th = lamBai("tin-", "sgk-tin-hoc-3.4698739161");
   const cn = lamBai("cn-", "sgk-cong-nghe-3.4698732122");
+  const an = lamBai("an-", "");
   const dd = lamBai("dd-", "sgk-dao-duc-3.4698713497");
 
   window.MON = [
@@ -80,6 +81,13 @@
       cd("Khám phá bản thân", "🪞", [[7,"Khám phá bản thân",42]].map(dd)),
       cd("Xử lí bất hoà với bạn bè", "🕊️", [[8,"Xử lí bất hoà với bạn bè",49]].map(dd)),
       cd("An toàn giao thông", "🚸", [[9,"Đi bộ an toàn",57],[10,"An toàn khi tham gia các phương tiện giao thông",62]].map(dd))
+    ]}]),
+    mon("am-nhac", "Âm nhạc", "🎵", "#2a6fb0", [{ ten: "Học kì 1", chuDe: [
+      cd("Lễ hội âm thanh", "🥁", [[1,"Múa lân · Dàn trống dân tộc",5]].map(an)),
+      cd("Em yêu Tổ quốc Việt Nam", "🇻🇳", [[2,"Quốc ca Việt Nam · Ma-ra-cát",13]].map(an)),
+      cd("Vui đến trường", "🏫", [[3,"Vui đến trường · Bài đọc nhạc số 2",19]].map(an)),
+      cd("Em yêu làn điệu dân ca", "🌄", [[4,"Khúc nhạc trên nương xa · Hát ru",25]].map(an)),
+      cd("Ôn tập", "⭐", [[5,"Ôn tập cuối học kì 1",31]].map(an))
     ]}])
   ];
 })();

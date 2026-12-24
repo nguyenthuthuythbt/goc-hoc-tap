@@ -163,7 +163,7 @@ body.nha footer{padding:8px;font-size:12px}
 main a.choi{position:absolute;left:16px;right:16px;bottom:18px;text-align:center;text-decoration:none;background:linear-gradient(#ffe066,#ff9d12);color:#4a2200;border:4px solid #fff;border-radius:40px;padding:8px;font-weight:900;font-size:clamp(22px,2.3vw,34px);box-shadow:0 8px 0 #a85600;animation:goi 1.3s ease-in-out infinite}
 .choi small{display:block;font-size:15px;font-weight:700}
 @keyframes goi{50%{transform:scale(1.04)}}
-.vq-mon{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:18px 16px;min-height:0}
+.vq-mon{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:18px 16px;min-height:0}
 main a.o-cu{display:flex;flex-direction:column;align-items:center;min-height:0;background:var(--m);color:#fff;text-decoration:none;border:5px solid #fff;border-radius:30px;box-shadow:0 9px 0 #0007;padding:8px 8px 2px;transition:transform .15s}
 main a.o-cu:hover{transform:translateY(-8px) rotate(-2deg) scale(1.03);border-color:#ffd45a}
 .o-cu .anh{flex:1;min-height:0;width:100%;border-radius:20px;overflow:hidden;position:relative}
@@ -188,7 +188,7 @@ img.cu.buon{filter:saturate(.7)}
 @media (prefers-reduced-motion:reduce){.cu-to{animation:none}}
 @media(max-width:520px){.cu-to{width:92px}}
 
-/* kiểu studio theo app Tiếng Anh cùng cô Thủy: sân khấu xanh lục đậm, viền sáng, nút vàng, chữ to */
+/* kiểu studio: sân khấu xanh lục đậm, viền sáng, nút vàng, chữ to */
 :root{--xanh:#086e4e;--xanh-nhat:#dff7ec;--cam:#f5a800;--vang:#ffd646;--chu:#17302a;--nen:#fff7e1}
 body{font:600 24px/1.55 "Nunito",system-ui,sans-serif;background:radial-gradient(900px 500px at 15% 0,#10aa8266,transparent 70%),radial-gradient(800px 500px at 100% 100%,#2ebe5a40,transparent 70%),#04201a;background-attachment:fixed;min-height:100vh}
 .top{background:#043026;border-bottom:2px solid #66f0c255}.logo{color:#fff}.logo b{color:var(--vang)}.sub{color:#b6f0df}
@@ -234,3 +234,58 @@ main .bia a.ve{color:#10264f}
 .khung,.the{border-color:#d6e6f7;box-shadow:0 10px 26px #062a8f18}
 .the.co{background:#fff;border-color:#18c4f2}
 .goi-sach{background:#fff2cc}
+
+/* cô chê nền da trời nhạt: giữ tông xanh, chỉ làm nền trong bài đậm hơn; khung câu hỏi vẫn trắng */
+body:not(.nha) main{background:linear-gradient(180deg,#b5dcff,#86c3fb)}
+body:not(.nha) main h1,body:not(.nha) main h2{color:#06287a}
+.buoc button,.khung,body:not(.nha) main .the{border-color:#5aa9f5}
+.buoc button{box-shadow:0 5px 0 #4a93dd}
+.buoc button.on{border-color:#c98a00;box-shadow:0 5px 0 #a66f00}
+.khung,body:not(.nha) main .the{box-shadow:0 10px 24px #06287a33}
+body:not(.nha) main .nguon{color:#22406e}
+body:not(.nha) main .bia h1{color:#fff}
+/* tiêu đề bài nổi trên nền xanh: dải xanh navy đậm, tên bài chữ vàng */
+body:not(.nha) main .bia{background:linear-gradient(135deg,#031448,#062a8f 70%,#0a47b8);border:4px solid #ffc83d;box-shadow:0 12px 26px #03144880}
+body:not(.nha) main .bia h1{color:#ffd646;font-size:clamp(32px,4vw,52px);text-shadow:0 3px 0 #000a}
+.bia small{color:#fff}
+body:not(.nha) main .bia small{color:#9fe3ff}
+
+/* 8 nút đánh số, một hàng */
+.buoc,body:not(.nha) main .buoc{display:grid;grid-template-columns:repeat(var(--so,8),1fr);gap:8px}
+@media(max-width:700px){.buoc,body:not(.nha) main .buoc{grid-template-columns:repeat(4,1fr)}}
+
+/* Cú Omin và bảng xanh */
+.omin-lop{display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:end}
+.omin-bang{min-height:300px;background:#14503c;border:12px solid #b07a43;border-radius:18px;box-shadow:inset 0 0 40px #0007;padding:14px 20px;color:#fff;font-family:"Comic Sans MS","Chalkboard SE",cursive}
+.omin-bang .tieu{margin:0 0 10px;text-align:center;color:#ffe475;font-size:28px;font-weight:700}
+.omin-bang .phep{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:16px;row-gap:6px;font-size:44px;line-height:1.35;font-variant-numeric:tabular-nums}
+.omin-bang .trai{text-align:right;min-width:30px}.omin-bang .phai{white-space:pre}
+.omin-bang u{text-decoration:none;border-bottom:5px solid #ffc83d}
+.omin-bang .chips{justify-content:center;margin-top:12px}
+.viet{clip-path:inset(0 100% 0 0);animation:viet .9s linear forwards}
+@keyframes viet{to{clip-path:inset(-10% -5% -10% 0)}}
+.omin-loi{font-weight:800;margin:12px 0}
+@media(max-width:700px){.omin-lop{grid-template-columns:1fr}.omin-than{width:150px;margin:auto}.omin-bang .phep{font-size:32px}}
+
+.omin-cu{text-align:center;transition:transform .8s ease}
+.omin-bang{position:relative}
+.omin-bang .phan{position:absolute;left:0;top:0;width:34px;height:12px;border-radius:5px;background:#fff;box-shadow:0 0 8px #fff;transform-origin:0 50%;pointer-events:none}
+.omin-ten{display:inline-block;margin-top:8px;padding:4px 18px;border-radius:99px;background:#062a8f;color:#ffd646;font-size:20px}
+.omin-song{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:22px;opacity:0}
+.omin-song i{width:8px;height:8px;border-radius:8px;background:#f5a800}
+.omin-cu.noi .omin-song{opacity:1}.omin-cu.noi .omin-song i{animation:song .5s infinite alternate}
+.omin-song i:nth-child(2),.omin-song i:nth-child(4){animation-delay:.17s!important}.omin-song i:nth-child(3){animation-delay:.33s!important}
+@keyframes song{to{height:22px}}@keyframes tho{to{transform:scale(1.02,1.035)}}@keyframes buoc{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-8px)}}
+.omin-cu{position:relative;z-index:2;pointer-events:none}
+
+.omin-than{display:grid;width:230px;max-width:100%;margin:auto}
+.omin-than img{grid-area:1/1;width:100%;opacity:0;filter:drop-shadow(0 8px 8px #06287a55);transform-origin:50% 100%;animation:tho 3s ease-in-out infinite alternate}
+.omin-than .d-chi{opacity:1}
+.omin-cu.viet-bang .d-chi{opacity:0}.omin-cu.viet-bang .d-viet{opacity:1}
+.omin-cu.vui .d-chi,.omin-cu.vui .d-viet{opacity:0}.omin-cu.vui .d-khen{opacity:1}
+.omin-cu.noi,.omin-cu.viet-bang{transform:translateX(12px)}
+.omin-cu.noi img,.omin-cu.viet-bang img,.omin-cu.vui img{animation:buoc .55s ease-in-out infinite alternate}
+@media(max-width:700px){.omin-than{width:160px}}
+
+.cau-doc{cursor:pointer;border-radius:6px;padding:2px 1px}.cau-doc:hover{background:#dbeeff}.cau-doc.dang{background:#ffe475}
+.bai-doc p{line-height:2}

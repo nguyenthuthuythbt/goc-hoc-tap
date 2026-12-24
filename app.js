@@ -2,7 +2,7 @@
   const app = document.getElementById("app");
   const PHAN = [
     ["khoiDong", "🌞", "Khởi động"], ["khamPha", "🔭", "Khám phá"], ["hieuBai", "💡", "Hiểu bài"], ["thucHanh", "✏️", "Thực hành"],
-    ["luyenTap", "💪", "Luyện tập"], ["baiTap", "📝", "Bài tập thực hành"], ["troChoi", "🎮", "Trò chơi"], ["kiemTra", "🏆", "Kiểm tra"], ["thuThach", "🎁", "Thử thách 30 câu"]
+    ["luyenTap", "💪", "Luyện tập"], ["troChoi", "🎮", "Trò chơi"], ["baiTap", "🚀", "Vận dụng nâng cao"], ["kiemTra", "🎁", "Thử thách"], ["thuThach", "🎁", "Thử thách 30 câu"]
   ];
 
   // ---------- tiện ích ----------
@@ -26,17 +26,8 @@
   }
   const doc = (khoa) => { try { return JSON.parse(localStorage.getItem("tv3:" + khoa)); } catch { return null; } };
   const ghi = (khoa, v) => { try { localStorage.setItem("tv3:" + khoa, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } };
-  let actx;
   function keu(ok) {
     window.LINHVAT.traLoi(ok); // mọi câu trả lời đều đi qua đây
-    try {
-      actx = actx || new AudioContext();
-      (ok ? [660, 880] : [220]).forEach((f, i) => {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.frequency.value = f; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination);
-        o.start(actx.currentTime + i * 0.12); o.stop(actx.currentTime + i * 0.12 + 0.12);
-      });
-    } catch { /* không có âm thanh */ }
   }
   const gon = (s) => s.normalize("NFC").replace(/(\d)[\s.](?=\d{3}(\D|$))/g, "$1").toLowerCase().replace(/[.!?,]/g, "").replace(/\s+/g, " ").trim();
 
@@ -205,12 +196,41 @@
 
   // ---------- bài đọc giáo viên dán + máy chấm ----------
   const baiDocCua = (id) => (doc("baiDoc") || {})[id] || window.BAI_DOC[id] || {};
+  // Bấm một câu để nghe; "Nghe cả bài" đọc lần lượt. Giọng: am/doc/<id>-<n>.mp3, chưa có thì dùng giọng tiếng Việt của máy.
+  let dangDoc = null;
+  function docCau(file, chuDoc, xongDoc) {
+    if (dangDoc) { dangDoc.onended = null; dangDoc.pause(); }
+    speechSynthesis.cancel();
+    const may = () => {
+      const u = new SpeechSynthesisUtterance(chuDoc.replace(/(^|\s)[–—-](?=\s)/g, "$1").trim()); // bỏ gạch đầu lời thoại
+      u.lang = "vi-VN"; u.rate = 0.85; u.onend = xongDoc;
+      speechSynthesis.speak(u);
+    };
+    dangDoc = new Audio(file);
+    dangDoc.onended = xongDoc;
+    dangDoc.play().catch(may);
+  }
   function baiDocKhung(b, d, id) {
     const v = baiDocCua(id);
     if (!v.baiDoc) return null;
+    const cau = [];
+    const doan = v.baiDoc.split(/\n+/).map((p) => el("p", null, p.match(/[^.!?:…]+[.!?:…]+[”"]?\s*|[^.!?:…]+$/g).map((c) => {
+      const n = cau.length;
+      const s = el("span", { class: "cau-doc", role: "button", tabindex: "0", onclick: () => nghe(n), onkeydown: (e) => e.key === "Enter" && nghe(n) }, c);
+      cau.push(s);
+      return s;
+    })));
+    function nghe(n, lienTuc) {
+      cau.forEach((s) => s.classList.remove("dang"));
+      if (n >= cau.length) return;
+      cau[n].classList.add("dang");
+      cau[n].scrollIntoView({ block: "nearest" });
+      docCau(`am/doc/${id}-${n}.mp3`, cau[n].textContent, () => (lienTuc ? nghe(n + 1, true) : cau[n].classList.remove("dang")));
+    }
+    const dung = () => { if (dangDoc) { dangDoc.onended = null; dangDoc.pause(); } speechSynthesis.cancel(); cau.forEach((s) => s.classList.remove("dang")); };
     return el("article", { class: "khung bai-doc" }, el("h3", null, b.ten),
-      v.baiDoc.split(/\n+/).map((p) => el("p", null, p)),
-      nguon(b, d.khamPha.trangDoc, v.tacGia));
+      el("p", { class: "hang" }, nut("🔊 Nghe cả bài", () => nghe(0, true), "chinh"), nut("⏹ Dừng", dung), el("small", null, " Bấm vào một câu để nghe câu đó.")),
+      doan, nguon(b, d.khamPha.trangDoc, v.tacGia));
   }
   const nguon = (b, trang, tacGia) => el("p", { class: "nguon" },
     `Nguồn: ${tacGia ? tacGia + " – " : ""}SGK Tiếng Việt 3, tập ${b.tap}, trang ${trang}, NXB Giáo dục Việt Nam.`);
@@ -274,15 +294,16 @@
         k.truyen && el("div", { class: "khung truyen" }, el("h3", null, "✨ Chuyện kể mở bài"), tranh(k.hinh), k.truyen.map((t) => el("p", null, t))),
         el("div", { class: "khung" }, el("h3", null, "Em sẽ học được"), el("ul", null, d.mucTieu.map((m) => el("li", null, m)))),
         el("div", { class: "khung" }, el("p", { class: "cau-hoi" }, "👫 " + k.cauHoi), el("p", null, "Chọn một câu em thích rồi nói thật to:"),
-          el("div", { class: "chips" }, k.goiY.map((g) => nut(g, () => { loi.textContent = "💬 Em nói: “" + g + "”"; keu(true); xong(); }))), loi),
+          el("div", { class: "chips" }, k.goiY.map((g) => nut(g, () => { loi.textContent = "💬 Em nói: “" + g + "”"; window.LINHVAT.ghiNgay(); window.LINHVAT.noi("Cú nghe rồi! Mình cùng tìm câu trả lời nhé!"); xong(); }))), loi),
         ...k.doanNhanh.map((c) => el("div", { class: "khung" }, veCau(c, xong))),
         k.goiYNguoiDay && el("details", null, el("summary", null, "👩‍🏫 Gợi ý cho người dạy: làm sao để con tò mò"), el("div", { class: "khung" }, el("ul", null, k.goiYNguoiDay.map((t) => el("li", null, t)))))
       ].filter(Boolean);
     },
     khamPha(b, d, id, xong) {
       const k = d.khamPha;
-      const trangSach = !baiDocCua(id).baiDoc && el("a", { href: linkSach(b), target: "_blank", rel: "noopener" }, "Mở trang sách trên NXB Giáo dục ↗");
+      const trangSach = !baiDocCua(id).baiDoc && b.sach && el("a", { href: linkSach(b), target: "_blank", rel: "noopener" }, "Mở trang sách trên NXB Giáo dục ↗");
       return [
+        window.OMIN && window.OMIN.khung(id, b.m.ma, { el, xong, keu }),
         k.trangDoc
           ? el("p", { class: "goi-sach" }, `📖 Đọc bài “${b.ten}” 2 lần: một lần đọc thầm, một lần đọc to (trang ${k.trangDoc}). `, trangSach)
           : el("p", { class: "goi-sach" }, `📖 Sách ${b.mon} 3, trang ${b.trang}. `, trangSach),
@@ -412,7 +433,7 @@
   const baiCua = (m) => m.tap.flatMap((t) => t.chuDe.flatMap((c) => c.bai));
 
   // mỗi môn một bạn cú, theo thứ tự trong window.MON (ảnh img/c1…c6.jpg)
-  const CU_MON = [["c4", "#1f8fe0"], ["c2", "#e0432f"], ["c6", "#1f9a58"], ["c5", "#7a3fd0"], ["c3", "#e8820c"], ["c1", "#d63b7c"]];
+  const CU_MON = [["c4", "#1f8fe0"], ["c2", "#e0432f"], ["c6", "#1f9a58"], ["c5", "#7a3fd0"], ["c3", "#e8820c"], ["c1", "#d63b7c"], ["cu", "#2a6fb0"]];
   // ⭐ = số phần bài đã làm xong; một môn cứ 3 phần được 1 ngôi sao, nhiều nhất 3
   const phanXong = (m) => baiCua(m).reduce((n, b) => n + PHAN.filter((p) => doc(`${b.id}:xong:${p[0]}`)).length, 0);
   function trangChu() {
@@ -467,7 +488,7 @@
       app.replaceChildren(...dau, el("div", { class: "khung" },
         el("p", { class: "goi-sach" }, "Bài này đang được soạn. Con có thể đọc trước trong sách."),
         (b.them || []).map((x) => el("p", null, x)),
-        el("p", null, el("a", { href: linkSach(b), target: "_blank", rel: "noopener" }, `Mở sách trang ${b.trang} ↗`))));
+        el("p", null, b.sach ? el("a", { href: linkSach(b), target: "_blank", rel: "noopener" }, `Mở sách trang ${b.trang} ↗`) : `Sách giáo khoa trang ${b.trang}`)));
       return;
     }
     ghi("baiCuoi", id);
@@ -479,8 +500,9 @@
     function mo(i) {
       n = i;
       const khoa = cac[i][0];
-      thanh.replaceChildren(...cac.map(([k, icon, ten], j) => el("button", { type: "button", class: (j === i ? "on " : "") + (doc(`${id}:xong:${k}`) ? "xong" : ""), "aria-current": j === i ? "step" : null, onclick: () => mo(j) }, el("span", null, icon), ten)));
-      const xong = () => { ghi(`${id}:xong:${khoa}`, true); thanh.children[i].classList.add("xong"); };
+      const nutBuoc = ([k, icon, ten], j) => el("button", { type: "button", class: (j === i ? "on " : "") + (doc(`${id}:xong:${k}`) ? "xong" : ""), "aria-current": j === i ? "step" : null, onclick: () => mo(j) }, el("span", null, icon), `${j + 1}. ${ten}`);
+      thanh.replaceChildren(...cac.map(nutBuoc));
+      const xong = () => { ghi(`${id}:xong:${khoa}`, true); thanh.querySelectorAll("button")[i].classList.add("xong"); };
       than.replaceChildren(el("h2", null, `${cac[i][1]} ${cac[i][2]}`), ...VE[khoa](b, d, id, xong).filter(Boolean));
       chan.replaceChildren(i ? nut("← " + cac[i - 1][2], () => mo(i - 1)) : el("span"), i < cac.length - 1 ? nut(cac[i + 1][2] + " →", () => mo(i + 1), "chinh") : el("span"));
       history.replaceState(null, "", `#/bai/${id}/${khoa}`);
