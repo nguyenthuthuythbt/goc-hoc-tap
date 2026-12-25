@@ -546,7 +546,7 @@
     const cup = window.DE_THI.filter((d) => doc("de:" + d.id) >= 8).length;
     const huy = (chu, ...con) => el("div", { class: "huy" }, chu, ...con);
     app.replaceChildren(el("div", { class: "vq" },
-      el("div", { class: "vq-dau" }, el("h1", null, "Vương quốc Cú thông thái - Lớp 3"),
+      el("div", { class: "vq-dau" }, el("h1", null, "Vương quốc Cú thông thái"), el("strong", { class: "lop" }, "Lớp 3"),
         huy(`🔥 ${window.LINHVAT.chuoi().n} ngày`), huy(`⭐ ${tong} sao`),
         el("div", { class: "huy ruong", title: "Đủ 10 sao mở được một rương" }, `🎁 ${Math.floor(tong / 10)}`, el("u", null, el("s", { style: `width:${(tong % 10) * 10}%` })))),
       el("div", { class: "vq-chu" }, el("p", { class: "noi-cu" }, window.LINHVAT.loiChao()),
@@ -557,8 +557,19 @@
           el("span", { class: "anh" }, el("img", { src: `img/${anh}.jpg`, alt: "" })), el("b", null, m.ten),
           el("span", { class: "sao", "aria-label": `${sao} trên 3 sao` }, "★".repeat(sao), el("em", null, "★".repeat(3 - sao))));
       }), window.TIENG_ANH && el("a", { class: "o-cu", href: "#/tieng-anh", style: "--m:#0f8f8a" },
-        el("span", { class: "anh" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "English 3"))),
+        el("span", { class: "anh" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "English 3"),
+        el("span", { class: "sao", "aria-label": `${saoTiengAnh()} trên 3 sao` }, "★".repeat(saoTiengAnh()), el("em", null, "★".repeat(3 - saoTiengAnh()))))),
       el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề cuối kì · " + (cup ? `con có ${cup} cúp vàng` : "được 8 điểm nhận cúp vàng"))));
+  }
+
+  // Sao English 3: bài tiếng Anh tự ghi các phần đã làm vào máy (lesson-done-g3-…); cứ 3 phần được 1 sao như môn khác
+  function saoTiengAnh() {
+    let n = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith("lesson-done-g3-")) try { n += JSON.parse(localStorage.getItem(k)).length; } catch (e) {}
+    }
+    return Math.min(3, Math.floor(n / 3));
   }
 
   // Tiếng Anh: mỗi bài là một trang riêng, mở ở thẻ mới để app vẫn còn đó

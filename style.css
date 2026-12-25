@@ -373,3 +373,15 @@ body:not(.nha) main .noi button,body:not(.nha) main .troi-bong button{text-align
 .canh-that img{width:100%;display:block;border-radius:18px}
 .canh-that .the-so{position:absolute;transform:translate(-50%,-50%);background:#fff;border:3px solid #f2850d;border-radius:10px;padding:4px 10px;font-weight:900;font-size:clamp(14px,2.4vw,24px);color:#1a2340;box-shadow:0 3px 10px #0006;cursor:pointer}
 .canh-that .the-so.da{background:#ffe3b3}
+
+/* 25/12: chữ Lớp 3 to, khác màu; hình cú và ô môn gọn lại */
+.vq-dau .lop{order:-1;width:100%;font-size:clamp(40px,5vw,62px);font-weight:900;line-height:1.05;color:#c8ff2e;text-shadow:0 3px 0 #05297f,0 0 14px rgba(200,255,46,.55);text-align:center}
+.vq-dau h1{font-size:clamp(20px,2vw,30px)}
+.vq{max-width:980px;margin:0 auto;height:auto;min-height:0;grid-template-columns:minmax(200px,24%) 1fr}
+.vq-mon{grid-template-rows:190px 190px;gap:16px 14px}
+main a.o-cu{border-width:4px;border-radius:22px}
+.o-cu b{font-size:clamp(15px,1.3vw,19px)}
+.sao{font-size:clamp(16px,1.4vw,21px)}
+main a.choi{font-size:clamp(20px,1.8vw,26px)}
+.noi-cu{font-size:clamp(14px,1.1vw,17px)}
+@media(max-width:820px){.vq{grid-template-columns:1fr}.vq-chu{height:270px;width:100%;max-width:340px;justify-self:center}.vq-mon{grid-template-rows:none;grid-auto-rows:158px;gap:14px 12px}}
