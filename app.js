@@ -53,6 +53,8 @@
   }
   const tachCau = (p) => p.match(/[^.!?:…]+[.!?:…]+[”"]?\s*|[^.!?:…]+$/g) || [];
 
+  // Câu "kín" (chỉ có ở bản có máy chủ, window.MAY): đáp án nằm ở máy chủ, trả lời rồi mới lấy về. App thường không có câu kín.
+  const moKin = (c, traLoi) => (c.kin && window.MAY ? window.MAY.moCau(c, traLoi) : true);
   function veCau(c, xong, an, id) {
     const hop = el("div", null, el("p", { class: "cau-hoi" }, chu(c.q)), tranh(c.hinh));
     const ph = el("p", { class: "phan-hoi", "aria-live": "polite" });
@@ -71,11 +73,13 @@
     if (c.k === "chon") {
       const ds = el("div", { class: "lua-chon" });
       const thuTu = !c.giu && !["Đúng", "Sai"].includes(c.o[0]) ? tron(c.o.map((_, i) => i), true) : c.o.map((_, i) => i);
-      thuTu.forEach((i) => ds.append(el("button", { type: "button", "data-i": i, onclick: (ev) => {
+      thuTu.forEach((i) => ds.append(el("button", { type: "button", "data-i": i, onclick: async (ev) => {
+        const nay = ev.currentTarget;
         [...ds.children].forEach((b) => (b.disabled = true));
-        if (an) ev.currentTarget.classList.add("chon");
+        if (c.kin && !(await moKin(c, i))) { [...ds.children].forEach((b) => (b.disabled = false)); return; }
+        if (an) nay.classList.add("chon");
         else {
-          ev.currentTarget.classList.add(i === c.a ? "dung" : "sai");
+          nay.classList.add(i === c.a ? "dung" : "sai");
           ds.querySelector(`[data-i="${c.a}"]`).classList.add("dung");
         }
         ket(i === c.a);
@@ -86,9 +90,10 @@
     if (c.k === "go") {
       const o = el("input", { type: "text", "aria-label": "Câu trả lời", autocomplete: "off", spellcheck: "false" });
       const b = nut("Trả lời", gui, "chinh");
-      function gui() {
+      async function gui() {
         if (!o.value.trim() || b.disabled) return;
         b.disabled = o.disabled = true;
+        if (c.kin && !(await moKin(c, o.value))) { b.disabled = o.disabled = false; return; }
         const v = c.donVi ? o.value.trim().replace(new RegExp("\\s*" + c.donVi + "$", "i"), "") : o.value;
         ket(c.a.some((x) => gon(x) === gon(v)), c.a[0]);
       }
@@ -99,8 +104,9 @@
     if (c.k === "xep") {
       const dich = el("div", { class: "o-xep" + (c.cot ? " cot" : "") });
       const nguon = el("div", { class: "lua-chon" + (c.cot ? " cot" : "") });
-      const b = nut("Xong", () => {
+      const b = nut("Xong", async () => {
         const bai = [...dich.children].map((x) => x.textContent);
+        if (c.kin && !(await moKin(c, bai))) return;
         const ok = bai.join("|") === c.manh.join("|");
         hop.querySelectorAll("button").forEach((x) => (x.disabled = true));
         ket(ok, c.manh.join(c.cot ? " → " : " "));
@@ -123,9 +129,12 @@
           luoi.querySelectorAll(".chon").forEach((x) => x.classList.remove("chon"));
           a.classList.add("chon"); dang = { i: t, nut: a };
         });
-        const p = nut(chu(c.cap[phai[hang]][1]), () => {
+        const p = nut(chu(c.cap[phai[hang]][1]), async () => {
           if (!dang) { ph.textContent = "Em bấm vào hình trước nhé."; return; }
-          if (dang.i === phai[hang]) {
+          if (c.kin && !(await moKin(c, [dang.i, phai[hang]]))) return;
+          if (!dang) return;
+          // capDung: cặp đúng do máy chủ gửi về; không có thì cặp đúng là cùng số thứ tự
+          if (c.capDung ? c.capDung.some(([x, y]) => x === c.cap[dang.i][0] && y === c.cap[phai[hang]][1]) : dang.i === phai[hang]) {
             [dang.nut, p].forEach((x) => { x.className = "dung"; x.disabled = true; });
             dang = null; ph.textContent = ""; keu(true);
             if (--conLai === 0) ket(loi === 0);
@@ -138,7 +147,8 @@
 
     if (c.k === "nhom") {
       const chon = {};
-      const b = nut("Xong", () => {
+      const b = nut("Xong", async () => {
+        if (c.kin && !(await moKin(c, chon))) return;
         let ok = true;
         hop.querySelectorAll(".muc-nhom").forEach((h) => {
           const i = +h.dataset.i, dung = c.muc[i][1], ds = h.querySelectorAll("button");
@@ -403,7 +413,7 @@
         window.OMIN && window.OMIN.khung(id, b.m.ma, { el, xong, keu }),
         k.trangDoc
           ? el("p", { class: "goi-sach" }, `📖 Đọc bài “${b.ten}” 2 lần: một lần đọc thầm, một lần đọc to (trang ${k.trangDoc}). `, trangSach)
-          : el("p", { class: "goi-sach" }, `📖 Sách ${b.mon} ${b.m.lop}, trang ${b.trang}. `, trangSach),
+          : b.trang && el("p", { class: "goi-sach" }, `📖 Sách ${b.mon} ${b.m.lop}, trang ${b.trang}. `, trangSach),
         baiDocKhung(b, d, id),
         k.videos && k.videos.map(([ten, src]) => el("div", { class: "khung" }, el("h3", null, ten), el("video", { class: "phim", controls: true, playsinline: true, preload: "metadata", src }))),
         k.hat && window.HAT && k.hat.map((ma) => window.BAI_HAT && window.BAI_HAT[ma] && window.HAT.khung(el, keu, window.BAI_HAT[ma])),
@@ -585,32 +595,72 @@
   ].filter((g) => g.muc.length);
   const maTA = (b) => "ta:" + b.url.replace(/^.*?(hk\d\/)/, "$1");
 
-  // Tiếng Anh: mỗi bài là một trang riêng, mở ở thẻ mới để app vẫn còn đó
-  function trangTiengAnh() {
-    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Subjects")), el("h1", null, `🔤 ${CH.tiengAnh}`),
-      ...window.TIENG_ANH.map((g) => el("section", null, el("h2", null, g.ten),
-        el("div", { class: "grid" }, g.bai.map((b) => { const k = KHOA.khoa(maTA(b)); return el("a", k ? { class: "the co bi-khoa", href: "#/tieng-anh", onclick: (e) => { e.preventDefault(); KHOA.trangKhoa(app, maTA(b), `${g.ten}: ${b.ten}`, "#/", trangTiengAnh); window.scrollTo(0, 0); } } : { class: "the co", href: b.url, target: "_blank" },
-          el("small", null, g.ten), el("strong", null, b.ten), el("span", { class: "nhan" }, k ? "🔒 Locked" : "Start")); })))));
+  // ---------- trang trong của từng môn ----------
+  // hình nhỏ của từng bài, theo đúng thứ tự bài; ô nào là chữ số, dấu tính thì hiện chữ to màu trắng
+  const HINH = Object.fromEntries(Object.entries({
+    "toan-": "123|+ −|❓|×2 ×5|×3|×4|📏|🎯|×6|×7|×8|×9|🔍|🍕|🎯|📍|⭕|📐|🔺|🎨|🧊|🎯|12×3|🚀|🍬|48:4|🪜|✌️|🎯|🐜|🍎|🥛|🌡️|⚖️|🎯|123×2|246:2|🧮|🐘|🎯|× :|🧮|📏|🏁|1000|< >|XII|🔟|🎯|🖼️|🟩|⬛|🎯|➕|➖|✖️|➗|🎯|💯|< >|🔟|🎯|➕|➖|🎯|⏰|📅|💵|🎯|✖️|➗|🎯|📊|🎲|📋|🔢|+ −|× :|📏|📊|🏁",
+    "1-": "👋|🏡|🌳|🌊|🏊|🍳|☀️|🏖️|🎒|🛤️|💡|📝|🖐️|🔤|📚|🧣|🚪|🎁|🍼|💞|🌤️|👴|👧|🧸|⛰️|🌅|🧥|🚸|🏠|🗼|🪆|🖌️",
+    "2-": "☁️|🌧️|🐸|🏷️|🎉|🌺|🌴|🐘|🤸|🍅|🪟|🙌|🐱|🧑‍🏫|🌞|📞|🇻🇳|🏔️|🏞️|🗣️|🛖|🗿|⚔️|🌉|🔥|🤖|💌|🌱|🩺|🌍",
+    "tnxh-": "🎂|🧯|🧹|🏠|🤝|🏫|🚮|🎒|🌾|🏭|🏯|🏘️|🍃|🌱|🐟|🧺|🌳|🍽️|🥗|❤️|🏃|🧠|😴|🚭|💪|🧭|🌏|🗻|🌙|🌌",
+    "tin-": "💬|⚙️|🖥️|💻|⌨️|🌐|🗃️|🌲|📁|🔐|📽️|🦋|🖱️|📋|🔀|🤖",
+    "cn-": "🌿|💡|🌀|📻|📺|⚠️|✂️|📐|🚦|🚗",
+    "dd-": "🇻🇳|⭐|🏘️|🔎|🤞|✅|🪞|🕊️|🚶|🚌",
+    "an-": "🥁|🇻🇳|🏫|🌄|⭐|🎻|🌈|🐦|🐬|🏆"
+  }).flatMap(([tien, ds]) => ds.split("|").map((h, i) => [tien + (i + 1), h])).concat([["1-on9", "🏅"], ["1-on18", "🏆"]]));
+  // mỗi chủ đề một màu, lần lượt theo dải này
+  const MAU = ["#1f74dd", "#e06900", "#12964a", "#7b3fd4", "#d62f74", "#0a848c", "#d23c2a"];
+  const mauMon = (m) => CU_MON[window.MON.indexOf(m) % CU_MON.length] || CU_MON[0];
+
+  // thẻ bài: ô hình màu, tên bài chữ to đậm, nhãn trạng thái. Bài khoá vẫn rõ chữ, chỉ khác ổ khoá và nút.
+  function theBai({ href, so, phu, ten, hinh, nhan, khoa, soan, xong, ...them }) {
+    return el(href ? "a" : "div", { class: "tb" + (khoa ? " khoa" : soan ? " soan" : " mo") + (xong ? " xong" : ""), href, ...them },
+      el("span", { class: "tb-hinh" + (/^[\dX× :+−<>I]+$/.test(hinh) ? " chu" : ""), "aria-hidden": "true" }, el("i", null, hinh)),
+      el("span", { class: "tb-so" }, so),
+      el("strong", null, ten), phu ? el("small", null, phu) : "", el("span", { class: "tb-nhan" }, nhan));
+  }
+  // xong bài = làm xong phần Thử thách ở cuối bài
+  const xongBai = (b) => doc(b.id + ":kiemTra") != null || !!doc(`${b.id}:xong:thuThach`);
+  function theCua(b, icon) {
+    const co = !!window.BAI_HOC[b.id], diem = doc(b.id + ":kiemTra"), k = co && KHOA.khoa(b.id), xong = xongBai(b);
+    const dangHoc = PHAN.some((p) => doc(`${b.id}:xong:${p[0]}`));
+    return theBai({ href: "#/bai/" + b.id, so: isNaN(b.so) ? "Ôn tập" : "Bài " + b.so, ten: b.ten, hinh: HINH[b.id] || icon, khoa: k, soan: !co, xong: co && !k && xong,
+      phu: [b.tuan && "Tuần " + b.tuan, b.trang && "Trang " + b.trang].filter(Boolean).join(" · "),
+      nhan: k ? "🔒 Đang khoá" : diem != null ? `⭐ ${diem}/10` : xong ? "⭐ Đã xong" : dangHoc ? "▶ Học tiếp" : co ? "▶ Vào học" : "Đang soạn" });
+  }
+  const chuDe = (ten, icon, i, cac) => el("section", { class: "chu-de" + (cac.length < 3 ? " nho" : ""), style: "--c:" + MAU[i % MAU.length] },
+    el("h2", null, el("span", { "aria-hidden": "true" }, icon), ten), el("div", { class: "luoi-bai" }, cac));
+  function dauMon({ ve, ten, anh, mau, xong, tong, chu, tiep }) {
+    return el("header", { class: "mon-dau", style: "--m:" + mau },
+      el("img", { src: `img/${anh}.jpg`, alt: "" }),
+      el("div", { class: "mon-ten" }, el("a", { class: "ve-nha", href: "#/" }, ve), el("h1", null, ten),
+        el("div", { class: "tien-do" }, el("u", null, el("s", { style: `width:${tong ? (xong / tong) * 100 : 0}%` })), el("b", null, chu)),
+        tiep || ""));
   }
 
-  function theBai(b) {
-    const co = !!window.BAI_HOC[b.id], diem = doc(b.id + ":kiemTra"), k = co && KHOA.khoa(b.id);
-    return el("a", { class: "the" + (co ? " co" : "") + (k ? " bi-khoa" : ""), href: "#/bai/" + b.id },
-      el("small", null, `${b.tuan ? "Tuần " + b.tuan + " · " : ""}Bài ${b.so} · trang ${b.trang}`), el("strong", null, b.ten),
-      el("span", { class: "nhan" }, k ? "🔒 Đang khoá" : diem != null ? `⭐ ${diem}/10` : co ? "Vào học" : "Đang soạn"));
+  // Tiếng Anh: mỗi bài là một trang riêng, mở ở thẻ mới để app vẫn còn đó
+  const HINH_TA = [[/advanced/i, "🏅"], [/test/i, "📝"], [/listening/i, "🎧"], [/speaking/i, "🎤"], [/writing/i, "✏️"], [/lesson 1/i, "👋"], [/lesson 2/i, "💬"], [/lesson 3/i, "🔤"]];
+  function trangTiengAnh() {
+    const tat = window.TIENG_ANH.flatMap((g) => g.bai), mo = tat.filter((b) => !KHOA.khoa(maTA(b))).length;
+    app.replaceChildren(dauMon({ ve: "← Subjects", ten: CH.tiengAnh, anh: "cu-tieng-anh", mau: "#0f8f8a", xong: mo, tong: tat.length, chu: `${mo} / ${tat.length} open` }),
+      el("div", { class: "cac-chu-de" }, window.TIENG_ANH.map((g, i) => chuDe(g.ten, "🔤", i, g.bai.map((b) => {
+        const k = KHOA.khoa(maTA(b)), [, so, ten] = b.ten.match(/^(Lesson \d+)\s*[–-]\s*(.+)$/) || [0, g.ten, b.ten];
+        const chung = { so, ten, hinh: (HINH_TA.find(([r]) => r.test(b.ten)) || [0, "⭐"])[1], khoa: k, nhan: k ? "🔒 Locked" : "▶ Start" };
+        return theBai(k ? { ...chung, href: "#/tieng-anh", onclick: (e) => { e.preventDefault(); KHOA.trangKhoa(app, maTA(b), `${g.ten}: ${b.ten}`, "#/", trangTiengAnh); window.scrollTo(0, 0); } } : { ...chung, href: b.url, target: "_blank" });
+      })))));
   }
 
   function trangMon(m, chonTap) {
-    const dangCo = baiCua(m).filter((b) => window.BAI_HOC[b.id]);
-    const t = chonTap != null ? chonTap : Math.max(0, m.tap.findIndex((x) => x.chuDe.some((c) => c.bai.some((b) => window.BAI_HOC[b.id]))));
+    const tat = baiCua(m), [anh, mau] = mauMon(m);
+    const duoc = tat.filter((b) => window.BAI_HOC[b.id] && !KHOA.khoa(b.id)), cuoi = doc("baiCuoi");
+    const tiep = duoc.find((b) => b.id === cuoi && !xongBai(b)) || duoc.find((b) => !xongBai(b)); // bài đang học dở, không có thì bài mở đầu tiên chưa xong
+    const t = chonTap != null ? chonTap : Math.max(0, m.tap.findIndex((x) => tiep && x.chuDe.some((c) => c.bai.includes(tiep))));
+    const xong = tat.filter(xongBai).length;
     app.replaceChildren(...[
-      el("p", null, el("a", { href: "#/" }, "← Các môn")),
-      el("h1", null, `${m.icon} ${m.ten} ${m.lop}`),
-      dangCo.length && el("section", null, el("h2", null, "⭐ Bài học được ngay"), el("div", { class: "grid" }, dangCo.map(theBai))),
-      m.tap.length > 1 && el("div", { class: "tabs", style: "margin-top:20px" }, m.tap.map((x, i) => nut(x.ten, () => trangMon(m, i), i === t ? "on" : ""))),
-      ...m.tap[t].chuDe.map((cd) => el("section", null, el("h2", null, `${cd.icon} ${cd.ten}`),
-        el("div", { class: "grid" }, cd.bai.map(theBai),
-          cd.onTap && el("div", { class: "the on-tap" }, el("small", null, `Tuần ${cd.onTap.tuan} · trang ${cd.onTap.trang}`), el("strong", null, cd.onTap.ten), el("span", { class: "nhan" }, "Đang soạn")))))
+      dauMon({ ve: "← Các môn", ten: `${m.ten} ${m.lop}`, anh, mau, xong, tong: tat.length, chu: `Đã xong ${xong} / ${tat.length} bài`,
+        tiep: tiep && el("a", { class: "hoc-tiep", href: "#/bai/" + tiep.id }, tiep.id === cuoi || PHAN.some((p) => doc(`${tiep.id}:xong:${p[0]}`)) ? "▶ Học tiếp" : "▶ Vào học", el("small", null, `${isNaN(tiep.so) ? "" : `Bài ${tiep.so}: `}${tiep.ten}`)) }),
+      m.tap.length > 1 && el("div", { class: "chon-tap", style: "--m:" + mau }, m.tap.map((x, i) => el("button", { type: "button", class: i === t ? "on" : "", "aria-pressed": String(i === t), onclick: () => trangMon(m, i) }, `${i ? "📗" : "📘"} ${x.ten}`))),
+      el("div", { class: "cac-chu-de" }, m.tap[t].chuDe.map((cd, i) => chuDe(cd.ten, cd.icon, i, [...cd.bai.map((b) => theCua(b, cd.icon)),
+        cd.onTap && theBai({ so: "Ôn tập", ten: cd.onTap.ten, phu: `Tuần ${cd.onTap.tuan} · Trang ${cd.onTap.trang}`, hinh: "🏅", soan: true, nhan: "Đang soạn" })].filter(Boolean))))
     ].filter(Boolean));
   }
 
@@ -629,6 +679,7 @@
       return;
     }
     if (KHOA.khoa(id)) return KHOA.trangKhoa(app, id, `Bài ${b.so}: ${b.ten}`, duongMon(b.m));
+    if (d && d.cho && window.MAY) return window.MAY.taiBai(id, app, () => trangBai(id, phan)); // bản có máy chủ: tải riêng từng bài
     ghi("baiCuoi", id);
     const cac = PHAN.filter((p) => d[p[0]]);
     let n = Math.max(0, cac.findIndex((p) => p[0] === phan));
@@ -673,7 +724,7 @@
     else if (loai === "quan-tri") KHOA.trangQuanTri(app, nhomKhoa());
     else if (loai === "de") {
       const d = window.DE_THI.find((x) => x.id === a);
-      if (d && KHOA.khoa("de:" + a)) KHOA.trangKhoa(app, "de:" + a, `${d.mon}: ${d.ten}`, "#/de"); else window.LUYENDE.ve(app, a);
+      if (d && KHOA.khoa("de:" + a)) KHOA.trangKhoa(app, "de:" + a, `${d.mon}: ${d.ten}`, "#/de"); else if (d && d.cho && window.MAY) window.MAY.taiDe(a, app, () => window.LUYENDE.ve(app, a)); else window.LUYENDE.ve(app, a);
     }
     else if (loai === "bai") trangBai(a, c);
     else if (m) trangMon(m);

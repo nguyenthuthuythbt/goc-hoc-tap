@@ -61,7 +61,7 @@
         const s = chonO([".", ",", "?", "!", ":"], "Dấu câu");
         o.push(s); dung.push(m); return s;
       }))));
-      return { than, daLam: () => o.every((x) => x.value), cham: () => o.filter((x, i) => x.value && dung[i].includes(x.value)).length / o.length,
+      return { than, daLam: () => o.every((x) => x.value), cham: () => { const m = c.doan.flatMap((t) => t.split(/\{([^}]*)\}/).filter((_, i) => i % 2)); return o.filter((x, i) => x.value && m[i].includes(x.value)).length / o.length; },
         dapAn: dung.map((m, i) => `ô ${i + 1}: ${[...m].join(" hoặc ")}`).join("; ") };
     },
     mo() {
@@ -127,9 +127,14 @@
       nop();
     } }, "Nộp bài");
 
-    function nop() {
+    async function nop() {
       if (daNop) return;
       daNop = true; dungGio();
+      if (d.kin && window.MAY) { // bản có máy chủ: nộp rồi mới nhận đáp án
+        nutNop.disabled = true;
+        if (!(await window.MAY.moDe(d, cau.map((x) => x.c)))) { daNop = false; nutNop.disabled = false; bao.textContent = "Chưa nộp được, con kiểm tra mạng rồi bấm lại nhé."; return; }
+        cau.forEach((x) => (x.dapAn = LOAI[x.c.k](x.c, "dap" + x.so).dapAn));
+      }
       if (cau.some((x) => x.daLam())) g.LINHVAT.ghiNgay(); nutNop.disabled = true; bao.textContent = "";
       let may = 0;
       const choCham = new Set(), tay = new Map();
