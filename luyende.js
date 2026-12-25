@@ -97,8 +97,9 @@
       ...["Toán", "Tiếng Việt"].map((mon) => el("section", null, el("h2", null, mon),
         el("div", { class: "grid" }, des.filter((d) => d.mon === mon && kyCua(d) === cua[0]).map((d) => {
           const diem = doc("de:" + d.id);
-          return el("a", { class: "the co", href: "#/de/" + d.id }, el("small", null, `${d.phut} phút · ${d.phan.reduce((n, p) => n + p.cau.length, 0)} câu`), el("strong", null, d.ten),
-            el("span", { class: "nhan" }, diem != null ? `${diem >= 9 ? "🏆" : "⭐"} ${diem}/10` : "Làm đề"));
+          const k = window.KHOA.khoa("de:" + d.id);
+          return el("a", { class: "the co" + (k ? " bi-khoa" : ""), href: "#/de/" + d.id }, el("small", null, `${d.phut} phút · ${d.phan.reduce((n, p) => n + p.cau.length, 0)} câu`), el("strong", null, d.ten),
+            el("span", { class: "nhan" }, k ? "🔒 Đang khoá" : diem != null ? `${diem >= 9 ? "🏆" : "⭐"} ${diem}/10` : "Làm đề"));
         })))));
   }
 

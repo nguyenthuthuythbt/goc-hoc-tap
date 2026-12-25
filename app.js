@@ -572,19 +572,29 @@
     return Math.min(3, Math.floor(n / 3));
   }
 
+  // ---------- ổ khoá bài (khoa.js) ----------
+  const KHOA = window.taoKhoa({ el, nut, doc, ghi, veLai: () => dinhTuyen() });
+  window.KHOA = KHOA;
+  const nhomKhoa = () => [
+    ...window.MON.flatMap((m) => m.tap.map((t, i) => ({ ten: `${m.icon} ${m.ten}${m.tap.length > 1 ? " · " + t.ten : ""}`, muc: t.chuDe.flatMap((c) => c.bai).filter((b) => window.BAI_HOC[b.id]).map((b) => [b.id, `Bài ${b.so}: ${b.ten}`]) }))),
+    ...["Toán", "Tiếng Việt"].map((mon) => ({ ten: `🏆 Đề ${mon}`, muc: window.DE_THI.filter((d) => d.mon === mon).map((d) => ["de:" + d.id, d.ten]) })),
+    ...(window.TIENG_ANH || []).map((g) => ({ ten: `🔤 English 3 · ${g.ten}`, muc: g.bai.map((b) => [maTA(b), b.ten]) }))
+  ].filter((g) => g.muc.length);
+  const maTA = (b) => "ta:" + b.url.replace(/^.*?(hk\d\/)/, "$1");
+
   // Tiếng Anh: mỗi bài là một trang riêng, mở ở thẻ mới để app vẫn còn đó
   function trangTiengAnh() {
     app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Subjects")), el("h1", null, "🔤 English 3"),
       ...window.TIENG_ANH.map((g) => el("section", null, el("h2", null, g.ten),
-        el("div", { class: "grid" }, g.bai.map((b) => el("a", { class: "the co", href: b.url, target: "_blank" },
-          el("small", null, g.ten), el("strong", null, b.ten), el("span", { class: "nhan" }, "Start")))))));
+        el("div", { class: "grid" }, g.bai.map((b) => { const k = KHOA.khoa(maTA(b)); return el("a", k ? { class: "the co bi-khoa", href: "#/tieng-anh", onclick: (e) => { e.preventDefault(); KHOA.trangKhoa(app, maTA(b), `${g.ten}: ${b.ten}`, "#/", trangTiengAnh); window.scrollTo(0, 0); } } : { class: "the co", href: b.url, target: "_blank" },
+          el("small", null, g.ten), el("strong", null, b.ten), el("span", { class: "nhan" }, k ? "🔒 Locked" : "Start")); })))));
   }
 
   function theBai(b) {
-    const co = !!window.BAI_HOC[b.id], diem = doc(b.id + ":kiemTra");
-    return el("a", { class: "the" + (co ? " co" : ""), href: "#/bai/" + b.id },
+    const co = !!window.BAI_HOC[b.id], diem = doc(b.id + ":kiemTra"), k = co && KHOA.khoa(b.id);
+    return el("a", { class: "the" + (co ? " co" : "") + (k ? " bi-khoa" : ""), href: "#/bai/" + b.id },
       el("small", null, `${b.tuan ? "Tuần " + b.tuan + " · " : ""}Bài ${b.so} · trang ${b.trang}`), el("strong", null, b.ten),
-      el("span", { class: "nhan" }, diem != null ? `⭐ ${diem}/10` : co ? "Vào học" : "Đang soạn"));
+      el("span", { class: "nhan" }, k ? "🔒 Đang khoá" : diem != null ? `⭐ ${diem}/10` : co ? "Vào học" : "Đang soạn"));
   }
 
   function trangMon(m, chonTap) {
@@ -615,6 +625,7 @@
         el("p", null, b.sach ? el("a", { href: linkSach(b), target: "_blank", rel: "noopener" }, `Mở sách trang ${b.trang} ↗`) : `Sách giáo khoa trang ${b.trang}`)));
       return;
     }
+    if (KHOA.khoa(id)) return KHOA.trangKhoa(app, id, `Bài ${b.so}: ${b.ten}`, duongMon(b.m));
     ghi("baiCuoi", id);
     const cac = PHAN.filter((p) => d[p[0]]);
     let n = Math.max(0, cac.findIndex((p) => p[0] === phan));
@@ -656,7 +667,11 @@
     const m = loai === "mon" && window.MON.find((x) => String(x.lop) === a && x.ma === c);
     window.LUYENDE.dung();
     if (loai === "tieng-anh" && window.TIENG_ANH) trangTiengAnh();
-    else if (loai === "de") window.LUYENDE.ve(app, a);
+    else if (loai === "quan-tri") KHOA.trangQuanTri(app, nhomKhoa());
+    else if (loai === "de") {
+      const d = window.DE_THI.find((x) => x.id === a);
+      if (d && KHOA.khoa("de:" + a)) KHOA.trangKhoa(app, "de:" + a, `${d.mon}: ${d.ten}`, "#/de"); else window.LUYENDE.ve(app, a);
+    }
     else if (loai === "bai") trangBai(a, c);
     else if (m) trangMon(m);
     else trangChu();
