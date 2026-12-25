@@ -1,8 +1,8 @@
-// Bài Omin giảng – Toán 38
+// Bài Ohmin giảng – Toán 38
 window.OMIN_BAI = window.OMIN_BAI || {};
 window.OMIN_BAI["toan-38"] = [
  {
-  "noi": "Chào con, mình là Omin. Hôm nay mình cùng học tính giá trị của biểu thức. Con nhìn lên bảng nhé!",
+  "noi": "Chào con, mình là Ohmin. Hôm nay mình cùng học tính giá trị của biểu thức. Con nhìn lên bảng nhé!",
   "tieuDe": "Tính giá trị của biểu thức",
   "dong": [
    [

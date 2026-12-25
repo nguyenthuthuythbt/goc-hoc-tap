@@ -1,9 +1,9 @@
-// Cú Omin giảng bài trên bảng xanh. Bài giảng: window.OMIN_BAI[id] = [{noi, tieuDe, dong, hoi}]
+// Cú Ohmin giảng bài trên bảng xanh. Bài giảng: window.OMIN_BAI[id] = [{noi, tieuDe, dong, hoi}]
 // dong: [vế trái, vế phải, phần gạch chân] – các dấu "=" luôn thẳng cột như khi viết vở.
 (function (g) {
-  // Omin: ba dáng vẽ bằng Google Flow từ tranh Cú đội mũ tốt nghiệp: giảng (cầm thước), viết bảng, reo vui
-  const hinh = () => `<div class="omin-than">${["chi", "viet", "khen"].map((d) => `<img class="d-${d}" src="img/omin-${d}.png" alt="${d === "chi" ? "Cú Omin" : ""}">`).join("")}</div>
-<span class="omin-song" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="omin-ten">Cô Omin</b>`;
+  // Ohmin: ba dáng vẽ bằng Google Flow từ tranh Cú đội mũ tốt nghiệp: giảng (cầm thước), viết bảng, reo vui
+  const hinh = () => `<div class="omin-than">${["chi", "viet", "khen"].map((d) => `<img class="d-${d}" src="img/omin-${d}.png" alt="${d === "chi" ? "Cú Ohmin" : ""}">`).join("")}<img class="d-chi khep" src="img/omin-chi-khep.png" alt=""><img class="d-khen khep" src="img/omin-khen-khep.png" alt=""></div>
+<span class="omin-song" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="omin-ten">Cô Ohmin</b>`;
 
   function khung(id, mon, { el, xong, keu }) {
     const bai = g.OMIN_BAI && g.OMIN_BAI[id];
@@ -12,11 +12,11 @@
     const cu = el("div", { class: "omin-cu" });
     cu.innerHTML = hinh();
     const bang = el("div", { class: "omin-bang", "aria-live": "polite" });
-    const loi = el("p", { class: "omin-loi" }, "Chào con, mình là Omin. Bấm nút để mình giảng bài nhé!");
-    const nutTiep = el("button", { type: "button", class: "chinh" }, "▶ Nghe Omin giảng");
+    const loi = el("p", { class: "omin-loi" }, "Chào con, mình là Ohmin. Bấm nút để mình giảng bài nhé!");
+    const nutTiep = el("button", { type: "button", class: "chinh" }, "▶ Nghe Ohmin giảng");
     nutTiep.onclick = () => giang(0); // chỉ gán một chỗ, tránh bấm một lần nhảy hai đoạn
     const nutLai = el("button", { type: "button", onclick: () => giang(i), hidden: true }, "🔁 Giảng lại");
-    const hop = el("div", { class: "khung omin" }, el("h3", null, "🦉 Học cùng Omin"),
+    const hop = el("div", { class: "khung omin" }, el("h3", null, "🦉 Học cùng Ohmin"),
       el("div", { class: "omin-lop" }, cu, bang), loi, el("div", { class: "hang" }, nutTiep, nutLai));
 
     function noi(file) {
@@ -40,7 +40,7 @@
         return [el("span", { class: "trai viet", style: `animation-delay:${tre + k * 1.1}s` }, trai), p];
       }).flat();
     }
-    // cầm phấn: viên phấn chạy theo từng dòng đang viết, Omin quay sang viết bảng
+    // cầm phấn: viên phấn chạy theo từng dòng đang viết, Ohmin quay sang viết bảng
     let hen = [];
     function cam() {
       hen.forEach(clearTimeout); hen = [];

@@ -140,8 +140,8 @@
     function sanh() {
       const qua = doc("qua") || [];
       hop.replaceChildren(
-        el("p", { class: "goi-sach" }, "30 câu, chia 3 chặng. Đúng từ 7/10 câu thì mở được hộp quà và sang chặng sau."),
-        el("div", { class: "grid" }, ds.map((m, i) => {
+        el("p", { class: "goi-sach" }, "30 câu, chia 3 chặng. Đúng từ 8/10 câu thì mở được hộp quà và sang chặng sau."),
+        el("div", { class: "grid cac-chang" }, ds.map((m, i) => {
           const khoa = i > 0 && !dat(i - 1), diem = doc(`${id}:muc${i}`);
           return el("button", { type: "button", class: "chang c" + i, disabled: khoa, onclick: () => choi(i) },
             el("span", { class: "mon-icon" }, khoa ? "🔒" : m.icon), el("strong", null, m.ten), el("small", null, m.muc),
@@ -166,7 +166,7 @@
           xongHet: (soDung) => {
             const d = ds.map((_, j) => doc(`${id}:muc${j}`));
             if (d.every((x) => x != null) && doc(id + ":kiemTra") == null) ghi(id + ":kiemTra", Math.round((d[0] + d[1] + d[2]) / 3 * 10) / 10);
-            if (soDung < 7) return qua.replaceChildren(el("p", { class: "goi-sach" }, `Em đúng ${soDung}/10. Cần 7 câu để mở quà. Bấm “Làm lại” nhé!`));
+            if (soDung < 8) return qua.replaceChildren(el("p", { class: "goi-sach" }, `Em đúng ${soDung}/10. Cần 8 câu để mở quà. Bấm “Làm lại” nhé!`));
             ghi(`${id}:muc${i}:dat`, true);
             if (d.every((_, j) => dat(j))) xong();
             moQua(qua, m);

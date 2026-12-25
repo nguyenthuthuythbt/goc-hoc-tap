@@ -314,4 +314,5 @@
   bai("toan-44", MT(["Tổng ôn học kì 1 trước khi thi."], ["Trước khi thi, con nên làm gì?", ["Đọc kĩ đề.", "Làm xong kiểm tra lại.", "Làm thật vội."]],
     [G("🔢", "Số và phép tính", "Cộng, trừ, nhân, chia đến 1 000."), G("📐", "Hình và đo", "Hình phẳng, khối, mm, g, ml, °C."), G("📝", "Giải toán", "Đọc kĩ, làm từng bước, thử lại.")],
     [nhan3, chia3, bt], [haiBuoc, gapMayLan, doTron], [canThuyen, hieuDoi, conLai], latLon));
+  window.TOAN_K = { r, lay, tron, lap, chon, go, ds, so, bai, G, MT, ten, vat, hai }; // dùng lại cho tập hai
 })();

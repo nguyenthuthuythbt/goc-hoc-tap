@@ -18,10 +18,11 @@
   const nut = (chu, onclick, lop) => el("button", { type: "button", class: lop, onclick }, chu);
   const chu = (s) => (window.SIM ? window.SIM.chu(s) : s); // viết 1/4 dạng đứng
   const tranh = (h) => { if (!h) return null; const e = el("div", { class: "tranh" }); e.innerHTML = h; return e; };
-  function tron(a) {
+  // deu = true: xáo ngẫu nhiên thật (cho lựa chọn). Mặc định: luôn khác thứ tự gốc (cho câu sắp xếp).
+  function tron(a, deu) {
     const b = a.slice();
     for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
-    if (b.length > 1 && b.every((x, i) => x === a[i])) b.push(b.shift());
+    if (!deu && b.length > 1 && b.every((x, i) => x === a[i])) b.push(b.shift());
     return b;
   }
   const doc = (khoa) => { try { return JSON.parse(localStorage.getItem("tv3:" + khoa)); } catch { return null; } };
@@ -33,14 +34,33 @@
 
   // ---------- một câu hỏi ----------
   // xong(đúng) được gọi một lần. an = true (kiểm tra): không báo đúng/sai ngay.
-  function veCau(c, xong, an) {
+  // Giải thích hiện cả khi đúng lẫn khi sai; bài đọc thì tô câu làm bằng chứng (c.bc = số thứ tự câu)
+  function viSao(c, id) {
+    const v = c.bc && baiDocCua(id);
+    if (!c.gt && !(v && v.baiDoc)) return null;
+    let n = -1, dau = null;
+    const doan = v && v.baiDoc ? v.baiDoc.split(/\n+/).map((p) => el("p", null, tachCau(p).map((t) => {
+      const la = c.bc.includes(++n), s = el(la ? "mark" : "span", null, t);
+      if (la && !dau) dau = s;
+      return s;
+    }))) : null;
+    const khung = el("div", { class: "vi-sao" }, c.gt && el("p", null, el("b", null, "💡 Vì sao: "), chu(c.gt)),
+      doan && el("div", null, el("p", null, el("b", null, "🔎 Bằng chứng trong bài đọc (chỗ tô vàng):")), el("div", { class: "doan-bc" }, doan)));
+    if (dau) setTimeout(() => { const h = dau.closest(".doan-bc"); h.scrollTop = dau.getBoundingClientRect().top - h.getBoundingClientRect().top + h.scrollTop - 40; }, 60);
+    return khung;
+  }
+  const tachCau = (p) => p.match(/[^.!?:…]+[.!?:…]+[”"]?\s*|[^.!?:…]+$/g) || [];
+
+  function veCau(c, xong, an, id) {
     const hop = el("div", null, el("p", { class: "cau-hoi" }, chu(c.q)), tranh(c.hinh));
     const ph = el("p", { class: "phan-hoi", "aria-live": "polite" });
     function ket(ok, dapAn) {
       if (!an) {
         ph.className = "phan-hoi " + (ok ? "ok" : "no");
-        ph.textContent = (ok ? "🌟 Đúng rồi! " : "Chưa đúng. " + (dapAn ? "Đáp án: " + dapAn + ". " : "")) + (c.gt || "");
+        ph.textContent = ok ? "🌟 Đúng rồi!" : "Chưa đúng. " + (dapAn ? "Đáp án: " + dapAn + "." : "");
         ph.replaceChildren(...[chu(ph.textContent)].flat());
+        const vs = viSao(c, id);
+        if (vs) hop.append(vs);
         keu(ok);
       } else ph.textContent = "Đã ghi câu trả lời.";
       xong(ok);
@@ -48,7 +68,7 @@
 
     if (c.k === "chon") {
       const ds = el("div", { class: "lua-chon" });
-      const thuTu = c.o.length > 2 && !c.giu ? tron(c.o.map((_, i) => i)) : c.o.map((_, i) => i);
+      const thuTu = !c.giu && !["Đúng", "Sai"].includes(c.o[0]) ? tron(c.o.map((_, i) => i), true) : c.o.map((_, i) => i);
       thuTu.forEach((i) => ds.append(el("button", { type: "button", "data-i": i, onclick: (ev) => {
         [...ds.children].forEach((b) => (b.disabled = true));
         if (an) ev.currentTarget.classList.add("chon");
@@ -160,26 +180,45 @@
     const hop = el("div", { class: "khung" });
     const id = khoa.split(":")[0];
     let ds, i, dung, tinhDiem;
-    function lamMoi() { ds = layCau(nguonCau); i = 0; dung = 0; tinhDiem = ds.filter((c) => c.k !== "mo").length; batDau && batDau(); hien(); }
+    const DANG = { chon: ["👆", "Chọn"], go: ["⌨️", "Tự viết"], xep: ["🔢", "Xếp"], noi: ["🔗", "Nối"], nhom: ["🧺", "Thả nhóm"], mo: ["🗣️", "Nói, viết"] };
+    let man = [], roi = []; // mỗi câu giữ nguyên bài làm khi con nhảy qua lại
+    function lamMoi() { ds = layCau(nguonCau); i = 0; dung = 0; man = []; roi = []; tinhDiem = ds.filter((c) => c.k !== "mo").length; batDau && batDau(); hien(); }
+    function thanh() {
+      return el("div", { class: "thanh-cau" }, ds.map((c, n) => el("button", { type: "button", class: (n === i ? "dang " : "") + (roi[n] || ""), title: (DANG[c.k] || ["", ""])[1], "aria-label": "Câu " + (n + 1), onclick: () => { i = n; hien(); } }, el("span", null, (DANG[c.k] || ["❓"])[0]), String(n + 1))));
+    }
     function hien() {
       const c = ds[i];
-      const tiep = nut(i === ds.length - 1 ? "Xem kết quả" : "Câu tiếp ➜", () => { i++; i < ds.length ? hien() : tong(); }, "chinh");
-      tiep.disabled = true;
-      let daTinh = false;
-      hop.replaceChildren(el("p", { class: "dem" }, `Câu ${i + 1}/${ds.length}`),
-        veCau(c, (ok) => { if (!daTinh) { if (ok) dung++; else if (ok === false) nhoSai(id, c.q); traLoi && traLoi(ok); } daTinh = true; tiep.disabled = false; }, an),
-        el("p", null, tiep));
+      if (!man[i]) {
+        const so = i;
+        const tiep = nut("Câu tiếp ➜", () => {
+          const con = ds.map((_, n) => n).filter((n) => !roi[n]);
+          if (!con.length) return tong();
+          i = con.find((n) => n > i) ?? con[0]; hien();
+        }, "chinh");
+        tiep.disabled = true;
+        const than = veCau(c, (ok) => {
+          if (!roi[so]) { if (ok) dung++; else if (ok === false) nhoSai(id, c.q); traLoi && traLoi(ok); roi[so] = ok === false && !an ? "sai" : "xong"; }
+          tiep.disabled = false;
+          if (ds.every((_, n) => roi[n])) tiep.textContent = "Xem kết quả";
+          const moi = thanh(); hop.querySelector(".thanh-cau")?.replaceWith(moi);
+        }, an, id);
+        man[i] = [than, el("p", null, tiep)];
+      }
+      hop.replaceChildren(thanh(), el("p", { class: "dem" }, `Câu ${i + 1} trong ${ds.length} câu · ${(DANG[c.k] || ["", ""])[1]}`), ...man[i]);
     }
     function tong() {
       const diem = Math.round((dung / tinhDiem) * 100) / 10;
       const cu = doc(khoa);
       if (cu == null) ghi(khoa, diem); // điểm ghi lại là điểm lần làm đầu
+      ghi("tot:" + khoa, Math.max(diem, doc("tot:" + khoa) || 0)); // điểm cao nhất: dùng để mở chặng sau
+      ghi("nhatKy", [...(doc("nhatKy") || []), { luc: Date.now(), khoa, diem }].slice(-500));
+      const chang = /:(hieuBai|thucHanh|luyenTap|muc\d)$/.test(khoa);
       hop.replaceChildren(...[
         el("div", { class: "diem-to" }, an ? `${diem}/10` : `⭐ ${dung}/${tinhDiem}`),
-        el("p", null, diem >= 8 ? "Tuyệt vời! Em làm rất tốt." : diem >= 5 ? "Khá lắm! Em xem lại câu chưa đúng nhé." : "Em đọc lại phần Khám phá rồi làm lại nhé."),
+        el("p", null, diem >= 8 ? "Tuyệt vời! Em làm rất tốt." : chang ? "Con cần đúng từ 8 phần 10 trở lên mới được đi tiếp. Xem lại rồi bấm “Làm lại” nhé." : diem >= 5 ? "Khá lắm! Em xem lại câu chưa đúng nhé." : "Em đọc lại phần Khám phá rồi làm lại nhé."),
         cu != null && el("p", null, `Điểm lần làm đầu của em: ${cu}/10.`),
         nut("Làm lại", lamMoi),
-        an && el("details", null, el("summary", null, "Xem đáp án"), ds.map((c, n) => el("p", null, `${n + 1}. ${c.q} → `, el("b", null, dapAnChu(c)))))
+        an && el("details", null, el("summary", null, "Xem đáp án"), ds.map((c, n) => [el("p", null, `${n + 1}. ${c.q} → `, el("b", null, dapAnChu(c))), viSao(c, id)]))
       ].filter(Boolean));
       xongHet && xongHet(dung);
     }
@@ -214,7 +253,11 @@
     const v = baiDocCua(id);
     if (!v.baiDoc) return null;
     const cau = [];
-    const doan = v.baiDoc.split(/\n+/).map((p) => el("p", null, p.match(/[^.!?:…]+[.!?:…]+[”"]?\s*|[^.!?:…]+$/g).map((c) => {
+    let chon = 0;
+    const cauChon = el("p", { class: "mic-cau" });
+    const hopMic = window.MIC.khung(el, keu, () => cau[chon].textContent.trim());
+    const chonCau = (n) => { if (n !== chon) hopMic.xoa(); chon = n; cauChon.textContent = cau[n].textContent.trim(); };
+    const doan = v.baiDoc.split(/\n+/).map((p) => el("p", null, tachCau(p).map((c) => {
       const n = cau.length;
       const s = el("span", { class: "cau-doc", role: "button", tabindex: "0", onclick: () => nghe(n), onkeydown: (e) => e.key === "Enter" && nghe(n) }, c);
       cau.push(s);
@@ -224,13 +267,15 @@
       cau.forEach((s) => s.classList.remove("dang"));
       if (n >= cau.length) return;
       cau[n].classList.add("dang");
+      chonCau(n);
       cau[n].scrollIntoView({ block: "nearest" });
       docCau(`am/doc/${id}-${n}.mp3`, cau[n].textContent, () => (lienTuc ? nghe(n + 1, true) : cau[n].classList.remove("dang")));
     }
     const dung = () => { if (dangDoc) { dangDoc.onended = null; dangDoc.pause(); } speechSynthesis.cancel(); cau.forEach((s) => s.classList.remove("dang")); };
+    chonCau(0);
     return el("article", { class: "khung bai-doc" }, el("h3", null, b.ten),
       el("p", { class: "hang" }, nut("🔊 Nghe cả bài", () => nghe(0, true), "chinh"), nut("⏹ Dừng", dung), el("small", null, " Bấm vào một câu để nghe câu đó.")),
-      doan, nguon(b, d.khamPha.trangDoc, v.tacGia));
+      doan, el("div", { class: "mic-doc" }, el("h3", null, "🎤 Con đọc theo từng câu"), el("p", null, "Bấm vào một câu ở trên để nghe mẫu, rồi bấm mic và đọc:"), cauChon, hopMic), nguon(b, d.khamPha.trangDoc, v.tacGia));
   }
   const nguon = (b, trang, tacGia) => el("p", { class: "nguon" },
     `Nguồn: ${tacGia ? tacGia + " – " : ""}SGK Tiếng Việt 3, tập ${b.tap}, trang ${trang}, NXB Giáo dục Việt Nam.`);
@@ -246,6 +291,53 @@
       r.chu && el("p", { class: "soat" }, r.chu.map(([t, k]) => [el("span", { class: k }, t), " "])),
       r.chu && el("p", { class: "nguon" }, "Gạch ngang đỏ: chữ viết sai hoặc thừa. Nền vàng: chữ đúng trong bài.")].filter(Boolean));
     keu(r.diem >= 8);
+  }
+
+  // Cảnh thật (ảnh) có thẻ số: con bấm thẻ, đọc to vào mic, đủ 3 số thì xếp từ bé đến lớn.
+  function canhTimSo({ canh, kiem }, xong) {
+    const hop = el("div");
+    function choi() {
+      const so = tron([...Array(900)].map((_, i) => i + 100)).slice(0, canh.the.length);
+      const daTim = []; // [số, chỗ]
+      let dang = null;
+      const chu3 = el("p", { class: "so-to" }, "?");
+      const cau = el("p", { class: "cau-hoi", "aria-live": "polite" }, "Con bấm vào một thẻ số trong ảnh.");
+      const mic = window.MIC.khung(el, (ok) => keu(ok), () => (dang ? canh.doc(dang) : ""));
+      const xep = el("div");
+      const anh = el("div", { class: "canh-that" }, el("img", { src: canh.anh, alt: canh.ta }),
+        canh.the.map(([x, y, cho], i) => el("button", { type: "button", class: "the-so", style: `left:${x}%;top:${y}%`, "aria-label": `Thẻ số ${so[i]}, ${cho}`, onclick: (e) => {
+          dang = so[i];
+          chu3.textContent = so[i];
+          cau.textContent = `Con hãy đọc to số này, rồi nói: “Con thấy số … ở ${cho}.”`;
+          mic.xoa();
+          e.currentTarget.classList.add("da");
+          if (daTim.length < 3 && !daTim.some((d) => d[0] === so[i])) { daTim.push([so[i], cho]); veXep(); }
+        } }, String(so[i]))));
+      function veXep() {
+        if (daTim.length < 3) return xep.replaceChildren(el("p", { class: "dem" }, `Con đã tìm được ${daTim.length} trong 3 số.`));
+        const dung = daTim.map((d) => d[0]).sort((a, b) => a - b);
+        const chon = [];
+        const o = el("p", { class: "so-to" }, "…");
+        const bao = el("div", { "aria-live": "polite" });
+        const hang = el("div", { class: "lua-chon" }, tron(dung).map((v) => nut(String(v), (e) => {
+          e.currentTarget.disabled = true;
+          chon.push(v);
+          o.textContent = chon.join("  <  ");
+          if (chon.length < 3) return;
+          const ok = chon.join() === dung.join();
+          keu(ok);
+          bao.replaceChildren(el("p", { class: "phan-hoi " + (ok ? "ok" : "no") }, ok ? "🌟 Đúng rồi!" : `Chưa đúng. Đáp án: ${dung.join(" < ")}.`),
+            el("div", { class: "vi-sao" }, el("p", null, el("b", null, "💡 Vì sao: "), "So hàng trăm trước; hàng trăm bằng nhau thì so hàng chục, rồi đến hàng đơn vị.")),
+            el("p", null, nut("Tìm 3 số khác", choi, "chinh")));
+          if (ok) xong();
+        })));
+        xep.replaceChildren(el("p", { class: "cau-hoi" }, "Con bấm ba số theo thứ tự từ BÉ đến LỚN."), hang, o, bao);
+      }
+      hop.replaceChildren(anh, chu3, cau, mic, xep);
+      veXep();
+    }
+    choi();
+    return [hop, danhDau(kiem, xong)];
   }
 
   function baiViet(t, n, id, xong) {
@@ -288,13 +380,15 @@
   const VE = {
     khoiDong(b, d, id, xong) {
       const k = d.khoiDong;
+      let cauNoi = "";
+      const micNoi = window.MIC.khung(el, keu, () => cauNoi);
       const loi = el("p", { class: "phan-hoi ok", "aria-live": "polite" });
       return [
         k.video && el("div", { class: "khung" }, el("h3", null, "🎬 Xem phim mở bài"), el("video", { class: "phim", controls: true, playsinline: true, preload: "metadata", src: k.video + ".mp4", poster: k.video + ".jpg" })),
-        k.truyen && el("div", { class: "khung truyen" }, el("h3", null, "✨ Chuyện kể mở bài"), tranh(k.hinh), k.truyen.map((t) => el("p", null, t))),
+        !k.video && k.truyen && el("div", { class: "khung truyen" }, el("h3", null, "✨ Chuyện kể mở bài"), tranh(k.hinh), k.truyen.map((t) => el("p", null, t))),
         el("div", { class: "khung" }, el("h3", null, "Em sẽ học được"), el("ul", null, d.mucTieu.map((m) => el("li", null, m)))),
         el("div", { class: "khung" }, el("p", { class: "cau-hoi" }, "👫 " + k.cauHoi), el("p", null, "Chọn một câu em thích rồi nói thật to:"),
-          el("div", { class: "chips" }, k.goiY.map((g) => nut(g, () => { loi.textContent = "💬 Em nói: “" + g + "”"; window.LINHVAT.ghiNgay(); window.LINHVAT.noi("Cú nghe rồi! Mình cùng tìm câu trả lời nhé!"); xong(); }))), loi),
+          el("div", { class: "chips" }, k.goiY.map((g) => nut(g, () => { if (cauNoi !== g) micNoi.xoa(); cauNoi = g; loi.textContent = "💬 Em nói: “" + g + "”"; window.LINHVAT.ghiNgay(); xong(); }))), loi, micNoi),
         ...k.doanNhanh.map((c) => el("div", { class: "khung" }, veCau(c, xong))),
         k.goiYNguoiDay && el("details", null, el("summary", null, "👩‍🏫 Gợi ý cho người dạy: làm sao để con tò mò"), el("div", { class: "khung" }, el("ul", null, k.goiYNguoiDay.map((t) => el("li", null, t)))))
       ].filter(Boolean);
@@ -308,6 +402,8 @@
           ? el("p", { class: "goi-sach" }, `📖 Đọc bài “${b.ten}” 2 lần: một lần đọc thầm, một lần đọc to (trang ${k.trangDoc}). `, trangSach)
           : el("p", { class: "goi-sach" }, `📖 Sách ${b.mon} 3, trang ${b.trang}. `, trangSach),
         baiDocKhung(b, d, id),
+        k.videos && k.videos.map(([ten, src]) => el("div", { class: "khung" }, el("h3", null, ten), el("video", { class: "phim", controls: true, playsinline: true, preload: "metadata", src }))),
+        k.hat && window.HAT && k.hat.map((ma) => window.BAI_HAT && window.BAI_HAT[ma] && window.HAT.khung(el, keu, window.BAI_HAT[ma])),
         k.moPhong && k.moPhong.map((m) => el("div", { class: "khung" }, el("h3", null, m.ten), m.ve(el, xong))),
         k.manh && k.manh.map((m) => el("div", { class: "khung" }, el("h3", null, `${m.icon} ${m.ten}`), el("ul", null, m.y.map((y) => el("li", null, chu(y)))), tranh(m.hinh),
           m.thu && el("div", { class: "thu-ngay" }, el("p", { class: "dem" }, "Thử ngay"), veCau(m.thu, xong)))),
@@ -334,11 +430,11 @@
     },
     luyenTap(b, d, id, xong) { return [boCau(d.luyenTap, { khoa: id + ":luyenTap", xongHet: xong })]; },
     baiTap(b, d, id, xong) {
-      return d.baiTap.map((t, n) => el("div", { class: "khung" }, el("h3", null, `${t.icon} ${t.ten}`), el("p", null, el("b", null, t.yeuCau)),
+      return [...(d.videoNangCao || []).map(([ten, src]) => el("div", { class: "khung" }, el("h3", null, ten), el("video", { class: "phim", controls: true, playsinline: true, preload: "metadata", src, poster: src.replace(".mp4", ".jpg") }))), ...d.baiTap.map((t, n) => el("div", { class: "khung" }, el("h3", null, `${t.icon} ${t.ten}`), el("p", null, el("b", null, t.yeuCau)),
         el("ul", null, t.goiY.map((g) => el("li", null, g))),
-        t.cham ? baiViet(t, n, id, xong) : t.cau ? boCau(t.cau, { khoa: `${id}:baiTap${n}`, xongHet: xong }) : danhDau(t.kiem, xong)));
+        t.canh ? canhTimSo(t, xong) : t.cham ? baiViet(t, n, id, xong) : t.cau ? boCau(t.cau, { khoa: `${id}:baiTap${n}`, xongHet: xong }) : [/nói|kể|đọc|giới thiệu|đóng vai|hỏi|trao đổi|chia sẻ|hát/i.test(t.ten + " " + t.yeuCau) && window.MIC.khung(el, keu), danhDau(t.kiem, xong)]))];
     },
-    troChoi(b, d, id, xong) { return [latThe(d.troChoi.latThe, xong), thaDieu(d.troChoi.thaDieu, xong), d.troChoi.banBong && window.SIM.banBong(el, keu, xong)]; },
+    troChoi(b, d, id, xong) { const g = d.troChoi.khung; return [g && el("div", { class: "khung" }, el("h3", null, g.ten), el("p", null, el("a", { class: "choi-to", href: g.src, target: "_blank", rel: "noopener" }, "⛶ Mở to màn hình để chơi")), el("iframe", { class: "game-khung", src: g.src, title: g.ten, loading: "lazy" })), latThe(d.troChoi.latThe, xong), thaDieu(d.troChoi.thaDieu, xong, id), d.troChoi.banBong && window.SIM.banBong(el, keu, xong)].filter(Boolean); },
     thuThach(b, d, id, xong) { return [window.SIM.thuThach(d.thuThach, { el, boCau, id, doc, ghi, keu, xong })]; },
     kiemTra(b, d, id, xong) {
       const cho = el("div");
@@ -364,7 +460,7 @@
       const bao = el("p", { class: "phan-hoi ok", "aria-live": "polite" });
       const luoi = el("div", { class: "bai-lat" });
       the.forEach((c) => {
-        const x = el("button", { type: "button", "data-cap": c.i, "aria-label": "Thẻ úp" }, "❓");
+        const x = el("button", { type: "button", "data-cap": c.i, "aria-label": "Thẻ úp" }, "?");
         x.onclick = () => {
           if (khoa || x.classList.contains("mo")) return;
           x.className = "mo"; x.replaceChildren(el("span", { class: c.hinh ? "hinh" : null }, chu(c.chu))); x.removeAttribute("aria-label");
@@ -377,7 +473,7 @@
             if (--con === 0) { bao.textContent = `🎉 Em tìm đủ 6 cặp sau ${luot} lượt!`; xong(); }
           } else {
             khoa = true;
-            setTimeout(() => { [m.x, n.x].forEach((y) => { y.className = ""; y.textContent = "❓"; y.setAttribute("aria-label", "Thẻ úp"); }); khoa = false; }, 900);
+            setTimeout(() => { [m.x, n.x].forEach((y) => { y.className = ""; y.textContent = "?"; y.setAttribute("aria-label", "Thẻ úp"); }); khoa = false; }, 900);
           }
         };
         luoi.append(x);
@@ -388,31 +484,39 @@
     return khung;
   }
 
-  function thaDieu({ ten, chon, cau: ds, duoi = "" }, xong) {
+  function thaDieu({ ten, chon, cau: ds, duoi = "" }, xong, id) {
     const khung = el("div", { class: "khung" });
     function choi() {
       const cau = tron(ds);
       let i = 0, diem = 0;
+      const roi = []; // đúng/sai từng câu, hiện ở hàng ô số bên dưới
+      const oSo = () => el("div", { class: "thanh-cau mot-hang", "aria-label": `Câu ${i + 1} trong ${cau.length} câu` }, cau.map((_, n) => el("span", { class: (roi[n] || "") + (n === i ? " dang" : "") }, String(n + 1))));
       const dieu = el("div", { class: "dieu", "aria-hidden": "true" }, "🪁");
       const san = el("div");
       function hien() {
         if (i === cau.length) {
           san.replaceChildren(el("div", { class: "diem-to" }, `${diem}/${cau.length}`), nut("Chơi lại", choi, "chinh"));
+          const d10 = Math.round((diem / cau.length) * 100) / 10, khoa = `${id}:thaDieu`;
+          ghi("tot:" + khoa, Math.max(d10, doc("tot:" + khoa) || 0));
+          ghi("nhatKy", [...(doc("nhatKy") || []), { luc: Date.now(), khoa, diem: d10 }].slice(-500));
+          if (d10 < 8) san.append(el("p", null, "Con cần đúng 7 câu trở lên mới được đi tiếp. Bấm “Chơi lại” nhé."));
           xong(); return;
         }
         const [tu, dung] = cau[i];
         const bao = el("p", { class: "phan-hoi", "aria-live": "polite" });
-        const hang = el("div", { class: "lua-chon" }, chon.map((chu) => nut(chu, (e) => {
+        const hang = el("div", { class: "lua-chon" }, chon.map((nhan) => nut(nhan, (e) => {
           hang.querySelectorAll("button").forEach((b) => (b.disabled = true));
-          const ok = chu === dung;
+          const ok = nhan === dung;
           e.currentTarget.classList.add(ok ? "dung" : "sai");
           keu(ok);
+          roi[i] = ok ? "xong" : "sai";
+          san.querySelector(".thanh-cau").replaceWith(oSo());
           if (ok) { diem++; dieu.style.bottom = 30 + diem * (140 / cau.length) + "px"; dieu.style.left = 46 + (diem % 2 ? 6 : -6) + "%"; }
           bao.className = "phan-hoi " + (ok ? "ok" : "no");
           bao.replaceChildren(...[chu(tu.includes("…") ? tu.replace("…", dung) : `${tu}${duoi ? duoi.replace("…", dung) : " → " + dung}`)].flat());
-          setTimeout(() => { i++; hien(); }, 900);
+          setTimeout(() => { i++; hien(); }, ok ? 1100 : 2200);
         })));
-        san.replaceChildren(el("p", { class: "cau-hoi" }, chu(`${i + 1}/${cau.length}.  ${tu}${duoi}`)), hang, bao);
+        san.replaceChildren(el("p", { class: "cau-hoi" }, chu(`${tu}${duoi}`)), hang, bao, oSo());
       }
       khung.replaceChildren(el("h3", null, "🪁 Trò chơi 2: " + ten), el("div", { class: "troi" }, dieu), san);
       hien();
@@ -433,7 +537,7 @@
   const baiCua = (m) => m.tap.flatMap((t) => t.chuDe.flatMap((c) => c.bai));
 
   // mỗi môn một bạn cú, theo thứ tự trong window.MON (ảnh img/c1…c6.jpg)
-  const CU_MON = [["c4", "#1f8fe0"], ["c2", "#e0432f"], ["c6", "#1f9a58"], ["c5", "#7a3fd0"], ["c3", "#e8820c"], ["c1", "#d63b7c"], ["cu", "#2a6fb0"]];
+  const CU_MON = [["c4", "#1f8fe0"], ["c2", "#e0432f"], ["c6", "#1f9a58"], ["c5", "#7a3fd0"], ["c3", "#e8820c"], ["c1", "#d63b7c"], ["cu-am-nhac", "#2a6fb0"]];
   // ⭐ = số phần bài đã làm xong; một môn cứ 3 phần được 1 ngôi sao, nhiều nhất 3
   const phanXong = (m) => baiCua(m).reduce((n, b) => n + PHAN.filter((p) => doc(`${b.id}:xong:${p[0]}`)).length, 0);
   function trangChu() {
@@ -452,8 +556,17 @@
         return el("a", { class: "o-cu", href: duongMon(m), style: "--m:" + mau },
           el("span", { class: "anh" }, el("img", { src: `img/${anh}.jpg`, alt: "" })), el("b", null, m.ten),
           el("span", { class: "sao", "aria-label": `${sao} trên 3 sao` }, "★".repeat(sao), el("em", null, "★".repeat(3 - sao))));
-      })),
+      }), window.TIENG_ANH && el("a", { class: "o-cu", href: "#/tieng-anh", style: "--m:#0f8f8a" },
+        el("span", { class: "anh" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "Tiếng Anh"))),
       el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề cuối kì · " + (cup ? `con có ${cup} cúp vàng` : "được 8 điểm nhận cúp vàng"))));
+  }
+
+  // Tiếng Anh: mỗi bài là một trang riêng, mở ở thẻ mới để app vẫn còn đó
+  function trangTiengAnh() {
+    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Các môn")), el("h1", null, "🔤 Tiếng Anh 3"),
+      ...window.TIENG_ANH.map((g) => el("section", null, el("h2", null, g.ten),
+        el("div", { class: "grid" }, g.bai.map((b) => el("a", { class: "the co", href: b.url, target: "_blank" },
+          el("small", null, g.ten), el("strong", null, b.ten), el("span", { class: "nhan" }, "Vào học")))))));
   }
 
   function theBai(b) {
@@ -497,14 +610,27 @@
     const thanh = el("nav", { class: "buoc", "aria-label": "Các phần của bài", style: `--so:${cac.length}` });
     const than = el("div");
     const chan = el("div", { class: "dieu-huong" });
+    // Qua chặng phải đạt 80% (bố mẹ có thể mở khoá ở trang bo-me.html)
+    const datChang = ([k]) => {
+      if (k === "hieuBai" || k === "luyenTap" || (k === "thucHanh" && d.thucHanh.cau)) return (doc(`tot:${id}:${k}`) || 0) >= 8;
+      if (k === "troChoi" && d.troChoi.thaDieu) return (doc(`tot:${id}:thaDieu`) || 0) >= 8;
+      return true;
+    };
+    const khoaToi = () => { if (doc("moKhoa")) return cac.length; const j = cac.findIndex((p) => !datChang(p)); return j < 0 ? cac.length : j; };
+    if (n > khoaToi()) n = khoaToi();
+    function veThanh() {
+      const gioiHan = khoaToi();
+      thanh.replaceChildren(...cac.map(([k, icon, ten], j) => el("button", { type: "button", class: (j === n ? "on " : "") + (doc(`${id}:xong:${k}`) && datChang(cac[j]) ? "xong" : ""), "aria-current": j === n ? "step" : null, disabled: j > gioiHan, onclick: () => mo(j) }, el("span", null, j > gioiHan ? "🔒" : icon), `${j + 1}. ${ten}`)));
+      const sau = cac[n + 1];
+      chan.replaceChildren(n ? nut("← " + cac[n - 1][2], () => mo(n - 1)) : el("span"),
+        !sau ? el("span") : n + 1 <= gioiHan ? nut(sau[2] + " →", () => mo(n + 1), "chinh") : el("p", { class: "can-dat" }, "🔒 Đạt từ 8/10 ở chặng này để mở chặng sau"));
+    }
     function mo(i) {
       n = i;
       const khoa = cac[i][0];
-      const nutBuoc = ([k, icon, ten], j) => el("button", { type: "button", class: (j === i ? "on " : "") + (doc(`${id}:xong:${k}`) ? "xong" : ""), "aria-current": j === i ? "step" : null, onclick: () => mo(j) }, el("span", null, icon), `${j + 1}. ${ten}`);
-      thanh.replaceChildren(...cac.map(nutBuoc));
-      const xong = () => { ghi(`${id}:xong:${khoa}`, true); thanh.querySelectorAll("button")[i].classList.add("xong"); };
+      const xong = () => { ghi(`${id}:xong:${khoa}`, true); veThanh(); };
       than.replaceChildren(el("h2", null, `${cac[i][1]} ${cac[i][2]}`), ...VE[khoa](b, d, id, xong).filter(Boolean));
-      chan.replaceChildren(i ? nut("← " + cac[i - 1][2], () => mo(i - 1)) : el("span"), i < cac.length - 1 ? nut(cac[i + 1][2] + " →", () => mo(i + 1), "chinh") : el("span"));
+      veThanh();
       history.replaceState(null, "", `#/bai/${id}/${khoa}`);
       window.scrollTo(0, 0);
     }
@@ -518,7 +644,8 @@
     window.scrollTo(0, 0);
     const m = loai === "mon" && window.MON.find((x) => String(x.lop) === a && x.ma === c);
     window.LUYENDE.dung();
-    if (loai === "de") window.LUYENDE.ve(app, a);
+    if (loai === "tieng-anh" && window.TIENG_ANH) trangTiengAnh();
+    else if (loai === "de") window.LUYENDE.ve(app, a);
     else if (loai === "bai") trangBai(a, c);
     else if (m) trangMon(m);
     else trangChu();

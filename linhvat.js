@@ -20,9 +20,10 @@
   const cu = (buon) => `<img class="cu${buon ? " buon" : ""}" src="img/cu-dau.jpg" alt="Bạn Cú">`;
 
   // câu chữ khớp với file giọng am/dung<i>.mp3, am/sai<i>.mp3 (giọng Gemini "Leda", miền Bắc)
-  const KHEN = ["Giỏi quá! Con làm đúng rồi!", "Tuyệt vời! Cú phục con luôn!", "Đúng rồi! Con thông minh lắm!", "Hoan hô! Con làm hay quá!", "Chính xác! Cố lên nào, con đang làm rất tốt!"];
+  const KHEN = ["Giỏi quá! Con làm đúng rồi!", "Tuyệt vời! Cú phục con luôn!", "Đúng rồi! Con thông minh lắm!", "Hoan hô! Con làm hay quá!", "Chính xác! Cố lên nào, con đang làm rất tốt!", "Xuất sắc! Con làm Cú bất ngờ đấy!", "Đúng phóc! Con tính giỏi thật!", "Ôi hay quá! Thêm một ngôi sao cho con!", "Con đọc đề kĩ lắm, đúng rồi!", "Cú vỗ cánh khen con đây!", "Đỉnh quá! Con sắp mở được rương rồi!", "Chuẩn luôn! Con tiến bộ nhiều lắm!", "Tuyệt cú mèo! Mình làm câu tiếp nhé!"];
   const DONG_VIEN = ["Chưa đúng rồi. Không sao, mình thử lại nhé!", "Gần đúng rồi đấy! Con cố lên nào!", "Con đọc kĩ lại đề nhé, Cú tin con làm được!", "Sai một chút thôi! Mình học thêm là giỏi ngay!"];
-  const so = (a) => Math.floor(Math.random() * a.length);
+  let truoc = -1; // không lặp lại câu vừa khen
+  const so = (a) => { let i; do { i = Math.floor(Math.random() * a.length); } while (i === truoc); return (truoc = i); };
 
   // tiếng chuông (đúng) hoặc tiếng "tụt" nhẹ (sai), rồi tới giọng bạn Cú
   let actx, giong, cho;
@@ -45,14 +46,25 @@
     cho = setTimeout(() => giong.play().catch(() => {}), 500);
   }
 
-  let goc, hen;
+  // cô Cú đứng thật: đúng thì dang cánh reo, sai thì cầm thước chỉ bảo; mỏ mấp máy theo tiếng, lời chạy trên màn hình
+  let goc, hen, chay;
   function noi(chu, buon) {
     if (!goc) { goc = document.createElement("div"); goc.className = "cu-goc"; goc.setAttribute("aria-live", "polite"); document.body.append(goc); }
-    goc.innerHTML = `<p></p>${cu(buon)}`;
-    goc.firstChild.textContent = chu;
+    const dang = buon ? "chi" : "khen";
+    goc.innerHTML = `<div class="cu-than"><img src="img/omin-${dang}.png" alt="Cô Cú Ohmin"><img class="khep" src="img/omin-${dang}-khep.png" alt=""></div><p></p>`;
+    const p = goc.lastChild, tu = chu.split(" ");
+    let i = 1;
+    clearInterval(chay);
+    p.textContent = tu[0];
+    chay = setInterval(() => { if (i >= tu.length) return clearInterval(chay); p.textContent += " " + tu[i++]; }, 220);
+    const than = goc.firstChild, am = giong;
+    than.classList.add("noi"); // chưa có tiếng thì mỏ vẫn mấp máy cho đến khi lời chạy xong
+    const im = () => than.classList.remove("noi");
+    if (am) am.addEventListener("ended", im);
+    setTimeout(im, 3600);
     goc.classList.add("hien");
     clearTimeout(hen);
-    hen = setTimeout(() => goc.classList.remove("hien"), 4200);
+    hen = setTimeout(() => goc.classList.remove("hien"), 4600);
   }
   g.LINHVAT = {
     hinh: cu, noi, chuoi, ghiNgay,
@@ -64,7 +76,7 @@
     },
     loiChao() {
       const { n, homNay } = chuoi();
-      return homNay ? "Hôm nay con đã học rồi, giỏi quá!" : n ? "Học một câu để giữ ngọn lửa nhé!" : "Chào con, mình là Omin! Học cùng Omin nhé!";
+      return homNay ? "Hôm nay con đã học rồi, giỏi quá!" : n ? "Học một câu để giữ ngọn lửa nhé!" : "Chào con, mình là Ohmin! Học cùng Ohmin nhé!";
     }
   };
 })(window);

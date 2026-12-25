@@ -88,6 +88,12 @@
       cd("Vui đến trường", "🏫", [[3,"Vui đến trường · Bài đọc nhạc số 2",19]].map(an)),
       cd("Em yêu làn điệu dân ca", "🌄", [[4,"Khúc nhạc trên nương xa · Hát ru",25]].map(an)),
       cd("Ôn tập", "⭐", [[5,"Ôn tập cuối học kì 1",31]].map(an))
+    ]}, { ten: "Học kì 2", chuDe: [
+      cd("Đón xuân về", "🌸", [[6,"Đón xuân về · Đàn vi-ô-lông",33]].map(an)),
+      cd("Đẹp mãi tuổi thơ", "🌈", [[7,"Đẹp mãi tuổi thơ · Ước mơ hồng",41]].map(an)),
+      cd("Âm nhạc nước ngoài", "🌍", [[8,"Con chim non · Bài đọc nhạc số 4",47]].map(an)),
+      cd("Vui đón hè", "☀️", [[9,"Hè về vui quá · Cá heo với âm nhạc",53]].map(an)),
+      cd("Ôn tập", "⭐", [[10,"Ôn tập cuối năm",60]].map(an))
     ]}])
   ];
 })();
