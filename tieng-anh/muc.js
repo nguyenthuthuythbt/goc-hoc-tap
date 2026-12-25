@@ -373,7 +373,7 @@ window.TIENG_ANH=[
   ]
  },
  {
-  "ten": "Ôn tập học kì 1",
+  "ten": "1st Semester Revision",
   "bai": [
    {
     "ten": "1st Semester Listening 1 – Basic",
@@ -428,15 +428,15 @@ window.TIENG_ANH=[
     "url": "hk1/revision/1st-semester-test-6.html"
    },
    {
-    "ten": "Long Biên: Ấp trứng",
+    "ten": "Long Bien: Egg Class",
     "url": "hk1/revision/syllabus-long-bien-egg-class.html"
    },
    {
-    "ten": "Long Biên: Hái quả",
+    "ten": "Long Bien: Fruit Harvest",
     "url": "hk1/revision/syllabus-long-bien-fruit-harvest.html"
    },
    {
-    "ten": "Long Biên: Luyện nghe",
+    "ten": "Long Bien: Listening",
     "url": "hk1/revision/syllabus-long-bien-listening.html"
    }
   ]

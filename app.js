@@ -549,6 +549,7 @@
       el("div", { class: "vq-dau" }, el("h1", null, "Vương quốc Cú thông thái"),
         huy(`🔥 ${window.LINHVAT.chuoi().n} ngày`), huy(`⭐ ${tong} sao`),
         el("div", { class: "huy ruong", title: "Đủ 10 sao mở được một rương" }, `🎁 ${Math.floor(tong / 10)}`, el("u", null, el("s", { style: `width:${(tong % 10) * 10}%` })))),
+      theHocSinh(),
       el("div", { class: "vq-chu" }, el("p", { class: "noi-cu" }, window.LINHVAT.loiChao()),
         el("a", { class: "choi", href: "#/bai/" + id }, window.BAI_HOC[cuoi] ? "▶ HỌC TIẾP" : "▶ VÀO HỌC", el("small", null, `${b.mon} · ${b.ten}`))),
       el("div", { class: "vq-mon" }, window.MON.map((m, i) => {
@@ -557,16 +558,26 @@
           el("span", { class: "anh" }, el("img", { src: `img/${anh}.jpg`, alt: "" })), el("b", null, m.ten),
           el("span", { class: "sao", "aria-label": `${sao} trên 3 sao` }, "★".repeat(sao), el("em", null, "★".repeat(3 - sao))));
       }), window.TIENG_ANH && el("a", { class: "o-cu", href: "#/tieng-anh", style: "--m:#0f8f8a" },
-        el("span", { class: "anh" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "Tiếng Anh"))),
+        el("span", { class: "anh" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "English 3"))),
       el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề cuối kì · " + (cup ? `con có ${cup} cúp vàng` : "được 8 điểm nhận cúp vàng"))));
+  }
+
+  // Tên học sinh: máy nhà lấy từ chao-nha.js, bản trên mạng gõ một lần và chỉ lưu trên máy đó
+  function theHocSinh() {
+    const ten = () => window.TEN_CON || localStorage.getItem("tenCon") || "";
+    const chu = el("b", { "data-ten-con": "" }, ten() || "……");
+    const sua = el("button", { type: "button", title: "Nhập tên học sinh", style: "margin-left:8px;border:0;background:none;cursor:pointer;color:inherit;font-size:.8em" }, "✎");
+    sua.onclick = () => { const v = prompt("Tên học sinh:", ten()); if (v === null) return; localStorage.setItem("tenCon", v.trim()); chu.textContent = v.trim() || "……"; };
+    return el("div", { class: "hoc-sinh", style: "text-align:center;font-weight:800;font-size:1.25rem;line-height:1.5;margin:6px 0" },
+      el("div", null, "Lớp 3"), el("div", null, "Học sinh: ", chu, window.TEN_CON ? null : sua));
   }
 
   // Tiếng Anh: mỗi bài là một trang riêng, mở ở thẻ mới để app vẫn còn đó
   function trangTiengAnh() {
-    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Các môn")), el("h1", null, "🔤 Tiếng Anh 3"),
+    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Subjects")), el("h1", null, "🔤 English 3"),
       ...window.TIENG_ANH.map((g) => el("section", null, el("h2", null, g.ten),
         el("div", { class: "grid" }, g.bai.map((b) => el("a", { class: "the co", href: b.url, target: "_blank" },
-          el("small", null, g.ten), el("strong", null, b.ten), el("span", { class: "nhan" }, "Vào học")))))));
+          el("small", null, g.ten), el("strong", null, b.ten), el("span", { class: "nhan" }, "Start")))))));
   }
 
   function theBai(b) {
