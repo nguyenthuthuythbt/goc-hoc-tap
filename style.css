@@ -405,3 +405,6 @@ main a.cua:hover,main a.cua:focus-visible{background:#fffbe9;outline:3px solid v
 .cua strong{font-size:25px;color:var(--m)}
 .cua small{font-size:16px;font-weight:500;color:#51606a}
 .cua-diem{margin-top:auto;background:var(--m);color:#fff;border-radius:99px;padding:5px 16px;font-size:16px;font-weight:700}
+.chao-nhap{display:block;font-weight:800;font-size:22px;color:var(--chu);margin:0 0 16px}.chao-hop .chao-nhap[hidden],.chao-hop .chao-doi[hidden]{display:none!important}
+.chao-nhap input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 14px;font:inherit;text-align:center;border:3px solid var(--vang);border-radius:16px}
+.chao-hop .chao-doi{display:block;margin:14px auto 0;padding:4px 12px;font-size:16px;background:none;border:0;color:var(--xanh);text-decoration:underline;box-shadow:none;cursor:pointer}
