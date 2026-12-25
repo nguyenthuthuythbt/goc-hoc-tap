@@ -385,3 +385,4 @@ main a.o-cu{border-width:4px;border-radius:22px}
 main a.choi{font-size:clamp(20px,1.8vw,26px)}
 .noi-cu{font-size:clamp(14px,1.1vw,17px)}
 @media(max-width:820px){.vq{grid-template-columns:1fr}.vq-chu{height:270px;width:100%;max-width:340px;justify-self:center}.vq-mon{grid-template-rows:none;grid-auto-rows:158px;gap:14px 12px}}
+@media(max-width:820px){.vq-chu{background-position:center 62%}main a.choi{bottom:10px;padding:4px 8px;font-size:19px}.choi small{font-size:13px}.noi-cu{top:8px;padding:5px 10px}}
