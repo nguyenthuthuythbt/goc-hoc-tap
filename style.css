@@ -168,7 +168,6 @@ main a.o-cu{display:flex;flex-direction:column;align-items:center;min-height:0;b
 main a.o-cu:hover{transform:translateY(-8px) rotate(-2deg) scale(1.03);border-color:#ffd45a}
 .o-cu .anh{flex:1;min-height:0;width:100%;border-radius:20px;overflow:hidden;position:relative}
 .o-cu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.o-cu img[src$="c1.jpg"]{object-position:center top}.o-cu img[src$="c3.jpg"]{object-position:center 6%}
 .o-cu:hover img{animation:lac .5s ease-in-out infinite alternate}@keyframes lac{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.08)}}
 .o-cu b{font-size:clamp(16px,1.7vw,26px);text-align:center;line-height:1.15;margin-top:4px;text-shadow:0 3px 0 #0005}
 .sao{color:#ffe14d;font-size:clamp(18px,1.8vw,26px);line-height:1.2}.sao em{font-style:normal;color:#0005}
@@ -381,12 +380,18 @@ body.nha main{max-width:none;padding:8px 22px 0}
 .vq-dau h1{font-size:clamp(20px,2.2vw,34px)}
 .vq-mon{grid-template-rows:repeat(2,minmax(250px,calc((100vh - 300px)/2)));gap:18px}
 main a.o-cu{border-width:4px;border-radius:24px}
-.o-cu .anh{background-size:cover;background-position:center}
-.o-cu .anh::before{content:"";position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.9);-webkit-backdrop-filter:blur(18px) brightness(.9)}
-.o-cu img,.o-cu img[src$="c1.jpg"],.o-cu img[src$="c3.jpg"]{object-fit:contain;object-position:center}
+/* tranh cú nền kem phủ kín phần trên của ô, chân tranh tan vào màu ô môn: không còn khung ảnh riêng */
+main a.o-cu{padding:0 0 4px;overflow:hidden}
+.o-cu .anh{background:#fbf3e1!important;border-radius:0;--mo:linear-gradient(#000 86%,transparent);-webkit-mask-image:var(--mo);mask-image:var(--mo)}
+.o-cu img{object-fit:contain;object-position:center;--ben:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 9%);-webkit-mask-image:var(--ben);mask-image:var(--ben);-webkit-mask-composite:source-in;mask-composite:intersect;width:auto;left:50%;transform:translateX(-50%)}
+@keyframes lac{from{transform:translateX(-50%) rotate(-3deg)}to{transform:translateX(-50%) rotate(3deg) scale(1.05)}}
+.o-cu b{padding:0 8px}
 .o-cu b{font-size:clamp(16px,1.6vw,26px)}
 .sao{font-size:clamp(18px,1.7vw,26px)}
-.vq-chu{background:#0c2449 url(img/cu-toan-than.jpg) center/contain no-repeat content-box;padding:58px 0 92px}
+.vq-chu{background:#0c2449;padding:58px 0 92px;overflow:hidden}
+.vq-chu::before{content:"";position:absolute;inset:0;background:url(img/cu-toan-than.jpg) center/cover;filter:blur(26px) brightness(.75);transform:scale(1.15)}
+.vq-chu::after{content:"";position:absolute;top:52px;bottom:86px;left:50%;transform:translateX(-50%);height:calc(100% - 138px);aspect-ratio:720/1285;background:url(img/cu-toan-than.jpg) center/100% 100%;--mo:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 8%,#000 94%,transparent);-webkit-mask-image:var(--mo);mask-image:var(--mo);-webkit-mask-composite:source-in;mask-composite:intersect}
+.vq-chu>*{z-index:1}
 .noi-cu{font-size:clamp(14px,1.15vw,18px);top:8px;left:8px;right:8px;padding:5px 10px}
 main a.choi{font-size:clamp(22px,2vw,30px);bottom:14px;left:12px;right:12px;padding:6px}
 @media(max-width:820px){body.nha main{padding:8px 14px 0}.vq{grid-template-columns:1fr}.vq-chu{height:560px;width:100%;max-width:340px;justify-self:center;box-sizing:border-box}.vq-mon{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:270px;gap:14px 12px}.o-cu b{font-size:16px}}

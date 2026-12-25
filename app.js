@@ -536,8 +536,8 @@
   }
   const baiCua = (m) => m.tap.flatMap((t) => t.chuDe.flatMap((c) => c.bai));
 
-  // mỗi môn một bạn cú, theo thứ tự trong window.MON (ảnh img/c1…c6.jpg)
-  const CU_MON = [["c4", "#1f8fe0"], ["c2", "#e0432f"], ["c6", "#1f9a58"], ["c5", "#7a3fd0"], ["c3", "#e8820c"], ["c1", "#d63b7c"], ["cu-am-nhac", "#2a6fb0"]];
+  // mỗi môn một bạn cú, theo thứ tự trong window.MON (ảnh img/cu-mon-1…6.jpg)
+  const CU_MON = [["cu-mon-4", "#1f8fe0"], ["cu-mon-2", "#e0432f"], ["cu-mon-6", "#1f9a58"], ["cu-mon-5", "#7a3fd0"], ["cu-mon-3", "#e8820c"], ["cu-mon-1", "#d63b7c"], ["cu-am-nhac", "#2a6fb0"]];
   // ⭐ = số phần bài đã làm xong; một môn cứ 3 phần được 1 ngôi sao, nhiều nhất 3
   const phanXong = (m) => baiCua(m).reduce((n, b) => n + PHAN.filter((p) => doc(`${b.id}:xong:${p[0]}`)).length, 0);
   function trangChu() {
