@@ -22,8 +22,10 @@
   // câu chữ khớp với file giọng am/dung<i>.mp3, am/sai<i>.mp3 (giọng Gemini "Leda", miền Bắc)
   const KHEN = ["Giỏi quá! Con làm đúng rồi!", "Tuyệt vời! Cú phục con luôn!", "Đúng rồi! Con thông minh lắm!", "Hoan hô! Con làm hay quá!", "Chính xác! Cố lên nào, con đang làm rất tốt!", "Xuất sắc! Con làm Cú bất ngờ đấy!", "Đúng phóc! Con tính giỏi thật!", "Ôi hay quá! Thêm một ngôi sao cho con!", "Con đọc đề kĩ lắm, đúng rồi!", "Cú vỗ cánh khen con đây!", "Đỉnh quá! Con sắp mở được rương rồi!", "Chuẩn luôn! Con tiến bộ nhiều lắm!", "Tuyệt cú mèo! Mình làm câu tiếp nhé!"];
   const DONG_VIEN = ["Chưa đúng rồi. Không sao, mình thử lại nhé!", "Gần đúng rồi đấy! Con cố lên nào!", "Con đọc kĩ lại đề nhé, Cú tin con làm được!", "Sai một chút thôi! Mình học thêm là giỏi ngay!"];
+  const CHI_TOAN = KHEN.findIndex((c) => c.includes("tính giỏi")); // câu này chỉ khen trong bài Toán
+  const laToan = () => /^#\/bai\/toan-/.test(location.hash);
   let truoc = -1; // không lặp lại câu vừa khen
-  const so = (a) => { let i; do { i = Math.floor(Math.random() * a.length); } while (i === truoc); return (truoc = i); };
+  const so = (a) => { let i; do { i = Math.floor(Math.random() * a.length); } while (i === truoc || (a === KHEN && i === CHI_TOAN && !laToan())); return (truoc = i); };
 
   // tiếng chuông (đúng) hoặc tiếng "tụt" nhẹ (sai), rồi tới giọng bạn Cú
   let actx, giong, cho;
