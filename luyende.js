@@ -73,14 +73,32 @@
   let dongHo;
   function dungGio() { clearInterval(dongHo); }
 
-  function danhSach(app, des) {
-    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Trang chủ")), el("h1", null, "📝 Luyện đề cuối học kì I"),
+  // Năm cửa của Đấu trường. Đề không ghi "ky" là đề cuối kì I.
+  const CUA = [["gk1", "Giữa kì 1", "🌱", "#2f9e6e", "Các số đến 1 000, bảng nhân chia; bài đọc về mái trường"],
+    ["ck1", "Cuối kì 1", "🍂", "#d9772b", "Ôn cả học kì 1"],
+    ["gk2", "Giữa kì 2", "🌸", "#c2478a", "Các số đến 10 000, chu vi, diện tích; bài đọc về thiên nhiên"],
+    ["ck2", "Cuối kì 2", "☀️", "#2f6fc4", "Các số đến 100 000; bài đọc về đất nước, Trái Đất"],
+    ["nc", "Thử thách nâng cao", "🚀", "#6b4fc0", "Câu khó, cần suy nghĩ kĩ. Sai cũng không sao, xem lời giải rồi thử lại"]];
+  const kyCua = (d) => d.ky || "ck1";
+
+  function cacCua(app, des) {
+    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Trang chủ")), el("h1", null, "🏆 Đấu trường luyện đề"),
+      el("p", { class: "goi-sach" }, "Chọn một cửa để vào làm đề."),
+      el("div", { class: "cac-cua" }, CUA.map(([ma, ten, hinh, mau, ta]) => {
+        const ds = des.filter((d) => kyCua(d) === ma), diem = ds.map((d) => doc("de:" + d.id)).filter((x) => x != null), cup = diem.filter((x) => x >= 9).length;
+        return el("a", { class: "cua", href: "#/de/cua-" + ma, style: "--m:" + mau }, el("span", { class: "cua-hinh", "aria-hidden": "true" }, hinh), el("strong", null, ten), el("small", null, ta),
+          el("span", { class: "cua-diem" }, `Đã làm ${diem.length} trong ${ds.length} đề${cup ? ` · 🏆 ${cup}` : ""}`));
+      })));
+  }
+
+  function danhSach(app, des, cua) {
+    app.replaceChildren(el("p", null, el("a", { href: "#/de" }, "← Chọn cửa khác")), el("h1", null, `${cua[2]} ${cua[1]}`),
       el("p", { class: "goi-sach" }, "Làm như thi thật: có đếm giờ, làm xong bấm Nộp bài mới biết đúng sai. Điểm được ghi là lần làm đầu."),
       ...["Toán", "Tiếng Việt"].map((mon) => el("section", null, el("h2", null, mon),
-        el("div", { class: "grid" }, des.filter((d) => d.mon === mon).map((d) => {
+        el("div", { class: "grid" }, des.filter((d) => d.mon === mon && kyCua(d) === cua[0]).map((d) => {
           const diem = doc("de:" + d.id);
           return el("a", { class: "the co", href: "#/de/" + d.id }, el("small", null, `${d.phut} phút · ${d.phan.reduce((n, p) => n + p.cau.length, 0)} câu`), el("strong", null, d.ten),
-            el("span", { class: "nhan" }, diem != null ? `⭐ ${diem}/10` : "Làm đề"));
+            el("span", { class: "nhan" }, diem != null ? `${diem >= 9 ? "🏆" : "⭐"} ${diem}/10` : "Làm đề"));
         })))));
   }
 
@@ -122,7 +140,7 @@
           if (doc("de:" + d.id) == null) ghi("de:" + d.id, thang10);
           g.LINHVAT.am(thang10 >= 5); g.LINHVAT.noi(thang10 >= 8 ? "Xuất sắc! Cú tặng con một tràng vỗ cánh!" : thang10 >= 5 ? "Khá lắm! Xem lại câu sai nhé." : "Không sao, lần sau mình làm tốt hơn!", thang10 < 5);
           ket.replaceChildren(el("div", { class: "khung" }, el("div", { class: "diem-to" }, `${thang10}/10`),
-            el("p", null, `Điểm lần làm đầu: ${doc("de:" + d.id)}/10.`), el("a", { href: "#/de" }, "← Chọn đề khác")));
+            el("p", null, `Điểm lần làm đầu: ${doc("de:" + d.id)}/10.`), el("a", { href: "#/de/cua-" + kyCua(d) }, "← Chọn đề khác")));
         }
       }
       cau.forEach((x) => {
@@ -148,9 +166,12 @@
 
     dungGio(); veGio();
     dongHo = setInterval(() => { con--; veGio(); if (con <= 0) { nop(); bao.textContent = "Hết giờ, máy đã thu bài."; } }, 1000);
-    app.replaceChildren(el("p", null, el("a", { href: "#/de" }, "← Chọn đề khác")), el("h1", null, `${d.mon}: ${d.ten}`), ket,
+    app.replaceChildren(el("p", null, el("a", { href: "#/de/cua-" + kyCua(d) }, "← Chọn đề khác")), el("h1", null, `${d.mon}: ${d.ten}`), ket,
       el("div", { class: "thanh-gio" }, gio), ...than, el("p", null, nutNop, " ", bao));
   }
 
-  g.LUYENDE = { dung: dungGio, ve(app, id) { const d = g.DE_THI.find((x) => x.id === id); d ? lamDe(app, d) : danhSach(app, g.DE_THI); } };
+  g.LUYENDE = { dung: dungGio, ve(app, id) {
+    const cua = CUA.find((c) => "cua-" + c[0] === id), d = g.DE_THI.find((x) => x.id === id);
+    d ? lamDe(app, d) : cua ? danhSach(app, g.DE_THI, cua) : cacCua(app, g.DE_THI);
+  } };
 })(window);

@@ -396,3 +396,12 @@ main a.o-cu{padding:0 0 4px;overflow:hidden}
 main a.choi{font-size:clamp(22px,2vw,30px);bottom:14px;left:12px;right:12px;padding:6px}
 @media(max-width:820px){body.nha main{padding:8px 14px 0}.vq{grid-template-columns:1fr}.vq-chu{height:560px;width:100%;max-width:340px;justify-self:center;box-sizing:border-box}.vq-mon{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:270px;gap:14px 12px}.o-cu b{font-size:16px}}
 .dau-truong sup{font-size:.62em;line-height:0;vertical-align:.55em;margin-left:1px}
+
+/* Đấu trường luyện đề: năm cửa */
+.cac-cua{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:18px 0}
+main a.cua{flex:0 1 300px;min-width:240px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px 16px;border-radius:26px 26px 18px 18px;border:3px solid var(--m);background:#fff;color:#22303a;text-decoration:none}
+main a.cua:hover,main a.cua:focus-visible{background:#fffbe9;outline:3px solid var(--m);outline-offset:3px}
+.cua-hinh{font-size:52px;line-height:1.1}
+.cua strong{font-size:25px;color:var(--m)}
+.cua small{font-size:16px;font-weight:500;color:#51606a}
+.cua-diem{margin-top:auto;background:var(--m);color:#fff;border-radius:99px;padding:5px 16px;font-size:16px;font-weight:700}
