@@ -1,5 +1,7 @@
 (function () {
   const app = document.getElementById("app");
+  // cau-hinh.js của từng lớp đổi được các mục này; không có tệp đó thì là app lớp 3
+  const CH = Object.assign({ tienTo: "tv3:", lop: "Lớp 3", vuongQuoc: "Vương quốc Cú thông thái", baiDau: "toan-14", tiengAnh: "English 3" }, window.CAU_HINH);
   const PHAN = [
     ["khoiDong", "🌞", "Khởi động"], ["khamPha", "🔭", "Khám phá"], ["hieuBai", "💡", "Hiểu bài"], ["thucHanh", "✏️", "Thực hành"],
     ["luyenTap", "💪", "Luyện tập"], ["troChoi", "🎮", "Trò chơi"], ["baiTap", "🚀", "Vận dụng nâng cao"], ["kiemTra", "🎁", "Thử thách"], ["thuThach", "🎁", "Thử thách 30 câu"]
@@ -25,8 +27,8 @@
     if (!deu && b.length > 1 && b.every((x, i) => x === a[i])) b.push(b.shift());
     return b;
   }
-  const doc = (khoa) => { try { return JSON.parse(localStorage.getItem("tv3:" + khoa)); } catch { return null; } };
-  const ghi = (khoa, v) => { try { localStorage.setItem("tv3:" + khoa, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } };
+  const doc = (khoa) => { try { return JSON.parse(localStorage.getItem(CH.tienTo + khoa)); } catch { return null; } };
+  const ghi = (khoa, v) => { try { localStorage.setItem(CH.tienTo + khoa, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } };
   function keu(ok) {
     window.LINHVAT.traLoi(ok); // mọi câu trả lời đều đi qua đây
   }
@@ -215,6 +217,7 @@
       const chang = /:(hieuBai|thucHanh|luyenTap|muc\d)$/.test(khoa);
       hop.replaceChildren(...[
         el("div", { class: "diem-to" }, an ? `${diem}/10` : `⭐ ${dung}/${tinhDiem}`),
+        window.LINHVAT.ten() && el("p", { class: "loi-ten" }, window.LINHVAT.goi((an ? diem : (dung / tinhDiem) * 10) >= 8 ? "Con làm rất tốt!" : "Mình làm lại lần nữa cho chắc nhé!")),
         el("p", null, diem >= 8 ? "Tuyệt vời! Em làm rất tốt." : chang ? "Con cần đúng từ 8 phần 10 trở lên mới được đi tiếp. Xem lại rồi bấm “Làm lại” nhé." : diem >= 5 ? "Khá lắm! Em xem lại câu chưa đúng nhé." : "Em đọc lại phần Khám phá rồi làm lại nhé."),
         cu != null && el("p", null, `Điểm lần làm đầu của em: ${cu}/10.`),
         nut("Làm lại", lamMoi),
@@ -278,7 +281,7 @@
       doan, el("div", { class: "mic-doc" }, el("h3", null, "🎤 Con đọc theo từng câu"), el("p", null, "Bấm vào một câu ở trên để nghe mẫu, rồi bấm mic và đọc:"), cauChon, hopMic), nguon(b, d.khamPha.trangDoc, v.tacGia));
   }
   const nguon = (b, trang, tacGia) => el("p", { class: "nguon" },
-    `Nguồn: ${tacGia ? tacGia + " – " : ""}SGK Tiếng Việt 3, tập ${b.tap}, trang ${trang}, NXB Giáo dục Việt Nam.`);
+    `Nguồn: ${tacGia ? tacGia + " – " : ""}SGK ${b.mon} ${b.m.lop}, tập ${b.tap}, trang ${trang}, NXB Giáo dục Việt Nam.`);
 
   // Hiện kết quả chấm; điểm ghi lại là điểm lần nộp đầu.
   function ketQua(cho, khoa, r) {
@@ -400,7 +403,7 @@
         window.OMIN && window.OMIN.khung(id, b.m.ma, { el, xong, keu }),
         k.trangDoc
           ? el("p", { class: "goi-sach" }, `📖 Đọc bài “${b.ten}” 2 lần: một lần đọc thầm, một lần đọc to (trang ${k.trangDoc}). `, trangSach)
-          : el("p", { class: "goi-sach" }, `📖 Sách ${b.mon} 3, trang ${b.trang}. `, trangSach),
+          : el("p", { class: "goi-sach" }, `📖 Sách ${b.mon} ${b.m.lop}, trang ${b.trang}. `, trangSach),
         baiDocKhung(b, d, id),
         k.videos && k.videos.map(([ten, src]) => el("div", { class: "khung" }, el("h3", null, ten), el("video", { class: "phim", controls: true, playsinline: true, preload: "metadata", src }))),
         k.hat && window.HAT && k.hat.map((ma) => window.BAI_HAT && window.BAI_HAT[ma] && window.HAT.khung(el, keu, window.BAI_HAT[ma])),
@@ -541,12 +544,12 @@
   // ⭐ = số phần bài đã làm xong; một môn cứ 3 phần được 1 ngôi sao, nhiều nhất 3
   const phanXong = (m) => baiCua(m).reduce((n, b) => n + PHAN.filter((p) => doc(`${b.id}:xong:${p[0]}`)).length, 0);
   function trangChu() {
-    const cuoi = doc("baiCuoi"), id = window.BAI_HOC[cuoi] ? cuoi : "toan-14", b = timBai(id);
+    const cuoi = doc("baiCuoi"), id = window.BAI_HOC[cuoi] ? cuoi : CH.baiDau, b = timBai(id);
     const xong = window.MON.map(phanXong), tong = xong.reduce((a, x) => a + x, 0);
     const cup = window.DE_THI.filter((d) => doc("de:" + d.id) >= 9).length;
     const huy = (chu, ...con) => el("div", { class: "huy" }, chu, ...con);
     app.replaceChildren(el("div", { class: "vq" },
-      el("div", { class: "vq-dau" }, el("h1", null, "Vương quốc Cú thông thái"), el("strong", { class: "lop" }, "Lớp 3"),
+      el("div", { class: "vq-dau" }, el("h1", null, CH.vuongQuoc), el("strong", { class: "lop" }, CH.lop),
         huy(`🔥 ${window.LINHVAT.chuoi().n} ngày`), huy(`⭐ ${tong} sao`),
         el("div", { class: "huy ruong", title: "Đủ 10 sao mở được một rương" }, `🎁 ${Math.floor(tong / 10)}`, el("u", null, el("s", { style: `width:${(tong % 10) * 10}%` })))),
       el("div", { class: "vq-chu" }, el("p", { class: "noi-cu" }, window.LINHVAT.loiChao()),
@@ -557,7 +560,7 @@
           el("span", { class: "anh", style: `background-image:url(img/${anh}.jpg)` }, el("img", { src: `img/${anh}.jpg`, alt: "" })), el("b", null, m.ten),
           el("span", { class: "sao", "aria-label": `${sao} trên 3 sao` }, "★".repeat(sao), el("em", null, "★".repeat(3 - sao))));
       }), window.TIENG_ANH && el("a", { class: "o-cu", href: "#/tieng-anh", style: "--m:#0f8f8a" },
-        el("span", { class: "anh", style: "background-image:url(img/cu-tieng-anh.jpg)" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "English 3"),
+        el("span", { class: "anh", style: "background-image:url(img/cu-tieng-anh.jpg)" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, CH.tiengAnh),
         el("span", { class: "sao", "aria-label": `${saoTiengAnh()} trên 3 sao` }, "★".repeat(saoTiengAnh()), el("em", null, "★".repeat(3 - saoTiengAnh()))))),
       el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề · ", cup ? `con có ${cup} cúp vàng · đạt ` : "đạt ", el("span", { "aria-label": "9 điểm trở lên" }, "9", el("sup", null, "+")), " điểm nhận cúp vàng")));
   }
@@ -577,14 +580,14 @@
   window.KHOA = KHOA;
   const nhomKhoa = () => [
     ...window.MON.flatMap((m) => m.tap.map((t, i) => ({ ten: `${m.icon} ${m.ten}${m.tap.length > 1 ? " · " + t.ten : ""}`, muc: t.chuDe.flatMap((c) => c.bai).filter((b) => window.BAI_HOC[b.id]).map((b) => [b.id, `Bài ${b.so}: ${b.ten}`]) }))),
-    ...["Toán", "Tiếng Việt"].map((mon) => ({ ten: `🏆 Đề ${mon}`, muc: window.DE_THI.filter((d) => d.mon === mon).map((d) => ["de:" + d.id, d.ten]) })),
-    ...(window.TIENG_ANH || []).map((g) => ({ ten: `🔤 English 3 · ${g.ten}`, muc: g.bai.map((b) => [maTA(b), b.ten]) }))
+    ...[...new Set(window.DE_THI.map((d) => d.mon))].map((mon) => ({ ten: `🏆 Đề ${mon}`, muc: window.DE_THI.filter((d) => d.mon === mon).map((d) => ["de:" + d.id, d.ten]) })),
+    ...(window.TIENG_ANH || []).map((g) => ({ ten: `🔤 ${CH.tiengAnh} · ${g.ten}`, muc: g.bai.map((b) => [maTA(b), b.ten]) }))
   ].filter((g) => g.muc.length);
   const maTA = (b) => "ta:" + b.url.replace(/^.*?(hk\d\/)/, "$1");
 
   // Tiếng Anh: mỗi bài là một trang riêng, mở ở thẻ mới để app vẫn còn đó
   function trangTiengAnh() {
-    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Subjects")), el("h1", null, "🔤 English 3"),
+    app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Subjects")), el("h1", null, `🔤 ${CH.tiengAnh}`),
       ...window.TIENG_ANH.map((g) => el("section", null, el("h2", null, g.ten),
         el("div", { class: "grid" }, g.bai.map((b) => { const k = KHOA.khoa(maTA(b)); return el("a", k ? { class: "the co bi-khoa", href: "#/tieng-anh", onclick: (e) => { e.preventDefault(); KHOA.trangKhoa(app, maTA(b), `${g.ten}: ${b.ten}`, "#/", trangTiengAnh); window.scrollTo(0, 0); } } : { class: "the co", href: b.url, target: "_blank" },
           el("small", null, g.ten), el("strong", null, b.ten), el("span", { class: "nhan" }, k ? "🔒 Locked" : "Start")); })))));

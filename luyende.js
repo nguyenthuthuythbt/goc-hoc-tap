@@ -11,8 +11,8 @@
   }
   const chu = (s) => g.SIM.chu(s);
   const tranh = (h) => { if (!h) return null; const e = el("div", { class: "tranh" }); e.innerHTML = h; return e; };
-  const doc = (k) => { try { return JSON.parse(localStorage.getItem("tv3:" + k)); } catch { return null; } };
-  const ghi = (k, v) => { try { localStorage.setItem("tv3:" + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } };
+  const doc = (k) => { try { return JSON.parse(localStorage.getItem(((window.CAU_HINH || {}).tienTo || "tv3:") + k)); } catch { return null; } };
+  const ghi = (k, v) => { try { localStorage.setItem(((window.CAU_HINH || {}).tienTo || "tv3:") + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } };
   const gon = (s) => s.normalize("NFC").toLowerCase().replace(/[().,!?]/g, " ").replace(/\s+/g, " ").trim();
   const lam = (x) => Math.round(x * 100) / 100;
   const tron = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
@@ -74,7 +74,7 @@
   function dungGio() { clearInterval(dongHo); }
 
   // Năm cửa của Đấu trường. Đề không ghi "ky" là đề cuối kì I.
-  const CUA = [["gk1", "Giữa kì 1", "🌱", "#2f9e6e", "Các số đến 1 000, bảng nhân chia; bài đọc về mái trường"],
+  const CUA = (g.CAU_HINH || {}).cua || [["gk1", "Giữa kì 1", "🌱", "#2f9e6e", "Các số đến 1 000, bảng nhân chia; bài đọc về mái trường"],
     ["ck1", "Cuối kì 1", "🍂", "#d9772b", "Ôn cả học kì 1"],
     ["gk2", "Giữa kì 2", "🌸", "#c2478a", "Các số đến 10 000, chu vi, diện tích; bài đọc về thiên nhiên"],
     ["ck2", "Cuối kì 2", "☀️", "#2f6fc4", "Các số đến 100 000; bài đọc về đất nước, Trái Đất"],
@@ -94,7 +94,7 @@
   function danhSach(app, des, cua) {
     app.replaceChildren(el("p", null, el("a", { href: "#/de" }, "← Chọn cửa khác")), el("h1", null, `${cua[2]} ${cua[1]}`),
       el("p", { class: "goi-sach" }, "Làm như thi thật: có đếm giờ, làm xong bấm Nộp bài mới biết đúng sai. Điểm được ghi là lần làm đầu."),
-      ...["Toán", "Tiếng Việt"].map((mon) => el("section", null, el("h2", null, mon),
+      ...[...new Set(des.filter((d) => kyCua(d) === cua[0]).map((d) => d.mon))].map((mon) => el("section", null, el("h2", null, mon),
         el("div", { class: "grid" }, des.filter((d) => d.mon === mon && kyCua(d) === cua[0]).map((d) => {
           const diem = doc("de:" + d.id);
           const k = window.KHOA.khoa("de:" + d.id);
@@ -140,7 +140,7 @@
         } else {
           if (doc("de:" + d.id) == null) ghi("de:" + d.id, thang10);
           g.LINHVAT.am(thang10 >= 5); g.LINHVAT.noi(thang10 >= 8 ? "Xuất sắc! Cú tặng con một tràng vỗ cánh!" : thang10 >= 5 ? "Khá lắm! Xem lại câu sai nhé." : "Không sao, lần sau mình làm tốt hơn!", thang10 < 5);
-          ket.replaceChildren(el("div", { class: "khung" }, el("div", { class: "diem-to" }, `${thang10}/10`),
+          ket.replaceChildren(el("div", { class: "khung" }, el("div", { class: "diem-to" }, `${thang10}/10`), el("p", { class: "loi-ten" }, window.LINHVAT.goi(thang10 >= 9 ? "Con đạt cúp vàng rồi, giỏi lắm!" : thang10 >= 7 ? "Con làm tốt lắm. Xem lại câu sai rồi thử đề khác nhé!" : "Không sao cả. Con đọc lời giải rồi mình làm lại nhé!")),
             el("p", null, `Điểm lần làm đầu: ${doc("de:" + d.id)}/10.`), el("a", { href: "#/de/cua-" + kyCua(d) }, "← Chọn đề khác")));
         }
       }

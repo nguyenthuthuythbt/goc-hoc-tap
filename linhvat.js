@@ -1,6 +1,17 @@
 // Bạn Cú và chuỗi ngày học. Một ngày được tính khi con trả lời câu hỏi hoặc nộp đề, không tính chỉ mở app.
 (function (g) {
-  const KHOA = "tv3:ngayHoc";
+  const KHOA = ((g.CAU_HINH || {}).tienTo || "tv3:") + "ngayHoc";
+  // Tên gọi của bạn đang học: chữ cuối trong họ tên gõ ở trang chào (tenCon), chỉ lưu trên máy này
+  const ten = () => { try { return (localStorage.getItem("tenCon") || "").trim().split(/\s+/).pop(); } catch { return ""; } };
+  const goi = (cau) => (ten() ? `${ten()} ơi! ${cau}` : cau);
+  // đọc tên bằng giọng Việt có sẵn trong máy; máy không có giọng Việt thì bỏ qua, chỉ hiện chữ
+  function docTen(sau) {
+    const s = g.speechSynthesis, v = ten() && s && s.getVoices().find((x) => /^vi/i.test(x.lang));
+    if (!v) return sau();
+    const u = new SpeechSynthesisUtterance(ten() + " ơi!"); u.voice = v; u.lang = v.lang; u.rate = 0.95;
+    let da = false; const mot = () => { if (!da) { da = true; sau(); } };
+    u.onend = u.onerror = mot; setTimeout(mot, 2500); s.cancel(); s.speak(u);
+  }
   const doc = () => { try { return JSON.parse(localStorage.getItem(KHOA)) || []; } catch { return []; } };
   const ngay = (lui = 0) => { const d = new Date(); d.setDate(d.getDate() - lui); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   function chuoi() {
@@ -28,7 +39,7 @@
   const so = (a) => { let i; do { i = Math.floor(Math.random() * a.length); } while (i === truoc || (a === KHEN && i === CHI_TOAN && !laToan())); return (truoc = i); };
 
   // tiếng chuông (đúng) hoặc tiếng "tụt" nhẹ (sai), rồi tới giọng bạn Cú
-  let actx, giong, cho;
+  let actx, giong, cho, lanGoi = 0;
   function tieng(ok) {
     try {
       actx = actx || new AudioContext();
@@ -44,8 +55,9 @@
   function doc_(ok, i) {
     clearTimeout(cho);
     if (giong) giong.pause();
-    giong = new Audio(`am/${ok ? "dung" : "sai"}${i}.mp3`);
-    cho = setTimeout(() => giong.play().catch(() => {}), 500);
+    const am = (giong = new Audio(`am/${ok ? "dung" : "sai"}${i}.mp3`));
+    const phat = () => { if (giong === am) am.play().catch(() => {}); };
+    cho = setTimeout(() => (lanGoi++ % 4 ? phat() : docTen(phat)), 500); // cứ 4 câu gọi tên thành tiếng một lần, khỏi nhàm
   }
 
   // cô Cú đứng thật: đúng thì dang cánh reo, sai thì cầm thước chỉ bảo; mỏ mấp máy theo tiếng, lời chạy trên màn hình
@@ -69,16 +81,16 @@
     hen = setTimeout(() => goc.classList.remove("hien"), 4600);
   }
   g.LINHVAT = {
-    hinh: cu, noi, chuoi, ghiNgay,
+    hinh: cu, noi, chuoi, ghiNgay, ten, goi,
     am(ok) { const i = so(ok ? KHEN : DONG_VIEN); tieng(ok); doc_(ok, i); return (ok ? KHEN : DONG_VIEN)[i]; },
     traLoi(ok) {
       const moi = ghiNgay();
       const cau = this.am(ok);
-      noi(moi ? `🔥 Chuỗi ${chuoi().n} ngày! ${cau}` : cau, !ok);
+      noi(goi(moi ? `🔥 Chuỗi ${chuoi().n} ngày! ${cau}` : cau), !ok);
     },
     loiChao() {
       const { n, homNay } = chuoi();
-      return homNay ? "Hôm nay con đã học rồi, giỏi quá!" : n ? "Học một câu để giữ ngọn lửa nhé!" : "Chào con, mình là Ohmin! Học cùng Ohmin nhé!";
+      return homNay ? goi("Hôm nay con đã học rồi, giỏi quá!") : n ? goi("Học một câu để giữ ngọn lửa nhé!") : `Chào ${ten() || "con"}, mình là Ohmin! Học cùng Ohmin nhé!`;
     }
   };
 })(window);

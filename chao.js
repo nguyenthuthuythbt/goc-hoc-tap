@@ -29,6 +29,7 @@
   nut.onclick = () => {
     if (!nhap.hidden && o.value.trim()) try { localStorage.setItem("tenCon", o.value.trim()); } catch { /* trình duyệt chặn lưu */ }
     chao(doc()); nen.remove();
+    window.dispatchEvent(new HashChangeEvent("hashchange")); // vẽ lại để Cú gọi đúng tên vừa gõ
   };
   document.body.append(nen); ve(false);
   (doc() ? nut : o).focus();
