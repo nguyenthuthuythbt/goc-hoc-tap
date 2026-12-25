@@ -554,10 +554,10 @@
       el("div", { class: "vq-mon" }, window.MON.map((m, i) => {
         const [anh, mau] = CU_MON[i % CU_MON.length], sao = Math.min(3, Math.floor(xong[i] / 3));
         return el("a", { class: "o-cu", href: duongMon(m), style: "--m:" + mau },
-          el("span", { class: "anh" }, el("img", { src: `img/${anh}.jpg`, alt: "" })), el("b", null, m.ten),
+          el("span", { class: "anh", style: `background-image:url(img/${anh}.jpg)` }, el("img", { src: `img/${anh}.jpg`, alt: "" })), el("b", null, m.ten),
           el("span", { class: "sao", "aria-label": `${sao} trên 3 sao` }, "★".repeat(sao), el("em", null, "★".repeat(3 - sao))));
       }), window.TIENG_ANH && el("a", { class: "o-cu", href: "#/tieng-anh", style: "--m:#0f8f8a" },
-        el("span", { class: "anh" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "English 3"),
+        el("span", { class: "anh", style: "background-image:url(img/cu-tieng-anh.jpg)" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, "English 3"),
         el("span", { class: "sao", "aria-label": `${saoTiengAnh()} trên 3 sao` }, "★".repeat(saoTiengAnh()), el("em", null, "★".repeat(3 - saoTiengAnh()))))),
       el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề cuối kì · " + (cup ? `con có ${cup} cúp vàng` : "được 8 điểm nhận cúp vàng"))));
   }
