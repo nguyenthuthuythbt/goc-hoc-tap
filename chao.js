@@ -14,21 +14,13 @@
 <button type="button" class="chinh">Bắt đầu học ▶</button><button type="button" class="chao-doi">Đổi tên</button></div>`;
   const b = nen.querySelector("h2 b"), nhap = nen.querySelector("label"), o = nen.querySelector("input"), nut = nen.querySelector(".chinh"), doi = nen.querySelector(".chao-doi");
   const ve = (sua) => { const t = doc(); b.textContent = t ? t + "!" : "con!"; nhap.hidden = !!t && !sua; doi.hidden = !t || sua; if (sua) { o.value = t; o.focus(); } };
-  // tên đọc bằng giọng Việt có sẵn trong máy, rồi tới giọng cô Cú
-  function chao(ten) {
-    const tiep = () => am.play().catch(() => {}), s = window.speechSynthesis;
-    const v = ten && s && s.getVoices().find((x) => /^vi/i.test(x.lang));
-    if (!v) return tiep();
-    const u = new SpeechSynthesisUtterance("Xin chào " + ten); u.voice = v; u.lang = v.lang; u.rate = 0.95;
-    let da = false; const mot = () => { if (!da) { da = true; tiep(); } };
-    u.onend = mot; u.onerror = mot; setTimeout(mot, 6000); s.cancel(); s.speak(u);
-  }
-  if (window.speechSynthesis) speechSynthesis.getVoices(); // gọi trước để trình duyệt kịp nạp danh sách giọng
+  // chỉ một giọng cô Cú (Gemini, am/chao.mp3). Không cho giọng máy đọc tên: cô chê bị hai giọng (25/12)
+  const chao = () => { am.currentTime = 0; am.play().catch(() => {}); };
   doi.onclick = () => ve(true);
   o.onkeydown = (e) => { if (e.key === "Enter") nut.click(); };
   nut.onclick = () => {
     if (!nhap.hidden && o.value.trim()) try { localStorage.setItem("tenCon", o.value.trim()); } catch { /* trình duyệt chặn lưu */ }
-    chao(doc()); nen.remove();
+    chao(); nen.remove();
     window.dispatchEvent(new HashChangeEvent("hashchange")); // vẽ lại để Cú gọi đúng tên vừa gõ
   };
   document.body.append(nen); ve(false);
