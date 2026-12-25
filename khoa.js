@@ -1,13 +1,15 @@
 // Ổ KHOÁ BÀI: mọi bài, đề, bài English đều khoá, chỉ người có mật khẩu quản trị mở được, trên từng máy.
 // mat-khau.js chỉ chứa mã băm (tạo bằng cong-cu/dat_mat_khau.py); chưa có tệp đó thì không khoá gì.
 // Đây là khoá trên trình duyệt: đủ để con học đúng bài mẹ giao, không phải két sắt.
-window.taoKhoa = function ({ el, nut, doc, ghi, veLai }) {
+window.taoKhoa = function ({ el, nut, doc, ghi, veLai, moSan = () => false }) {
   const MK = window.KHOA_MK, HAN = 15 * 60e3;
   let hetHan = 0; // quyền quản trị chỉ nằm trong bộ nhớ trang, tải lại trang là mất
   const laQT = () => Date.now() < hetHan;
   const daMo = () => doc("moBai") || {};
-  const khoa = (k) => !!MK && !laQT() && !daMo()[k];
-  const dat = (ds, mo) => { const o = { ...daMo() }; ds.forEach((k) => { if (mo) o[k] = 1; else delete o[k]; }); ghi("moBai", o); };
+  // moBai ghi riêng từng máy: 1 = mở, 0 = khoá. Chưa ghi gì thì theo danh sách mở sẵn cho mọi máy (moSan trong app.js).
+  const dangMo = (k) => { const o = daMo(); return k in o ? !!o[k] : moSan(k); };
+  const khoa = (k) => !!MK && !laQT() && !dangMo(k);
+  const dat = (ds, mo) => { const o = { ...daMo() }; ds.forEach((k) => { o[k] = mo ? 1 : 0; }); ghi("moBai", o); };
 
   async function dung(chu) {
     const e = new TextEncoder(), goc = await crypto.subtle.importKey("raw", e.encode(chu.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
@@ -56,13 +58,13 @@ window.taoKhoa = function ({ el, nut, doc, ghi, veLai }) {
     const chang = el("input", { type: "checkbox", checked: !!doc("moKhoa"), onchange: () => ghi("moKhoa", chang.checked) });
     const tat = nhom.flatMap((g) => g.muc.map((x) => x[0]));
     app.replaceChildren(...dau,
-      el("div", { class: "khung" }, el("p", null, "Tích vào bài nào thì con học được bài đó. Chỉ có tác dụng trên máy và trình duyệt này."),
+      el("div", { class: "khung" }, el("p", null, "Học kì 1 và đề kì 1 đã mở sẵn trên mọi máy. Tích vào bài nào thì con học được bài đó. Tích hay bỏ tích chỉ có tác dụng trên máy và trình duyệt này."),
         el("p", { class: "hang" }, nut("Mở tất cả", () => { dat(tat, true); trangQuanTri(app, nhom); }), nut("Khoá tất cả", () => { dat(tat, false); trangQuanTri(app, nhom); })),
         el("p", null, el("label", null, chang, " Cho vào mọi chặng trong bài đã mở (bỏ tích: con phải đạt 8/10 mới qua chặng sau)"))),
       ...nhom.map((g) => {
         const dem = el("small"), ds = g.muc.map((x) => x[0]);
-        const o = g.muc.map(([k, ten]) => { const c = el("input", { type: "checkbox", checked: !!daMo()[k], onchange: () => { dat([k], c.checked); tinh(); } }); return [c, el("label", { class: "tick" }, c, ten)]; });
-        const tinh = () => { dem.textContent = ` đang mở ${ds.filter((k) => daMo()[k]).length} trong ${ds.length} bài`; };
+        const o = g.muc.map(([k, ten]) => { const c = el("input", { type: "checkbox", checked: dangMo(k), onchange: () => { dat([k], c.checked); tinh(); } }); return [c, el("label", { class: "tick" }, c, ten)]; });
+        const tinh = () => { dem.textContent = ` đang mở ${ds.filter(dangMo).length} trong ${ds.length} bài`; };
         const ca = (mo) => { dat(ds, mo); o.forEach(([c]) => (c.checked = mo)); tinh(); };
         tinh();
         return el("details", { class: "khung nhom-khoa" }, el("summary", null, el("b", null, g.ten), dem),

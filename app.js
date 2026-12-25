@@ -586,7 +586,13 @@
   }
 
   // ---------- ổ khoá bài (khoa.js) ----------
-  const KHOA = window.taoKhoa({ el, nut, doc, ghi, veLai: () => dinhTuyen() });
+  // 25/12: mở sẵn học kì 1 và đề kì 1 trên mọi máy. Môn chỉ có một sách "Cả năm" thì học kì 1 = các bài đầu, tới số ghi ở HET_KY1.
+  const HET_KY1 = { tnxh: 17, "tin-hoc": 9, "cong-nghe": 6, "dao-duc": 6 };
+  const MO_SAN = new Set([
+    ...window.MON.flatMap((m) => m.tap[0].chuDe.flatMap((c) => c.bai).filter((b) => m.tap.length > 1 || b.so <= (HET_KY1[m.ma] || 0)).map((b) => b.id)),
+    ...window.DE_THI.filter((d) => ["gk1", "ck1"].includes(d.ky || "ck1")).map((d) => "de:" + d.id)
+  ]);
+  const KHOA = window.taoKhoa({ el, nut, doc, ghi, veLai: () => dinhTuyen(), moSan: (k) => MO_SAN.has(k) || k.startsWith("ta:hk1/") });
   window.KHOA = KHOA;
   const nhomKhoa = () => [
     ...window.MON.flatMap((m) => m.tap.map((t, i) => ({ ten: `${m.icon} ${m.ten}${m.tap.length > 1 ? " · " + t.ten : ""}`, muc: t.chuDe.flatMap((c) => c.bai).filter((b) => window.BAI_HOC[b.id]).map((b) => [b.id, `Bài ${b.so}: ${b.ten}`]) }))),
