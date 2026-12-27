@@ -331,7 +331,9 @@ body:not(.nha) main .bia small{color:#9fe3ff}
 .bai-lat{margin:0 auto;justify-items:stretch;width:100%}
 .bai-lat button{background:#fff8ec;border-color:#ffcf87;color:#f2850d;font-size:44px;font-weight:900}
 .bai-lat button.mo{background:#fff;color:var(--chu);font-size:26px;font-weight:800}
-.bai-lat button.dung,.bai-lat button.mo.dung,.noi button.dung,.noi button.xong{background:#ffe3b3;border-color:#f2a33c;color:#24314f}
+.noi button.xong{background:#ffe3b3;border-color:#f2a33c;color:#24314f}
+/* đúng cặp: nền xanh lá đậm, chữ vàng tươi, viền vàng (chữ tối trên nền xanh bị chìm) */
+.bai-lat button.mo.dung,.noi button.dung{background:#0b6b38!important;border-color:#ffd83d!important;color:#ffe94a;font-weight:900;opacity:1;box-shadow:0 0 0 3px #ffd83d66,0 5px 0 #064a25}
 .bai-lat+.phan-hoi,.bai-lat~button{display:block;margin-left:auto;margin-right:auto;text-align:center}
 .troi~div{text-align:center}.troi~div .lua-chon{justify-content:center}.troi~div .lua-chon button{text-align:center}
 .noi{margin-left:auto;margin-right:auto}
