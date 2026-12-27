@@ -41,7 +41,7 @@ a.the:hover{border-color:var(--xanh);transform:translateY(-2px)}
 .cau-hoi{font-size:22px;font-weight:700;margin:0 0 12px}
 .lua-chon{display:flex;flex-wrap:wrap;gap:12px}
 .lua-chon button{min-width:110px;text-align:left}
-button.dung{background:var(--dung)!important;border-color:var(--dung)!important;color:#fff}
+button.dung{background:#0b6b38!important;border-color:#ffd83d!important;color:#ffe94a!important;font-weight:900}
 button.sai{background:var(--sai)!important;border-color:var(--sai)!important;color:#fff}
 button.chon{background:var(--xanh-nhat);border-color:var(--xanh)}
 .phan-hoi{margin:12px 0 0;font-weight:700;min-height:1.4em}
