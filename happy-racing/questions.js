@@ -1,0 +1,29 @@
+const ORIGINAL = {
+ title:"Ôn tập Toán lớp 2",
+ stages:[
+ {name:"Thành phố",level:"Nhận biết",image:"city",speed:35,obstacles:["Rào chắn công trình","Cọc tiêu giao thông","Cổng kiểm tra","Vạch qua đường"],questions:[
+ {type:"mc",text:"27 + 5 bằng bao nhiêu?",options:["22","32","31","35"],answer:"32",hint:"Tách 5 thành 3 và 2. Cộng 27 với 3 để tròn chục, rồi cộng tiếp phần còn lại.",explanation:"27 + 3 + 2 = 30 + 2 = 32."},
+ {type:"mc",text:"Số liền sau của 59 là số nào?",options:["58","60","69","50"],answer:"60",hint:"Số liền sau là số lớn hơn số đã cho đúng 1 đơn vị. Hãy cộng thêm 1.",explanation:"59 + 1 = 60."},
+ {type:"mc",text:"Số 84 gồm mấy chục và mấy đơn vị?",options:["4 chục và 8 đơn vị","8 chục và 4 đơn vị","8 chục và 0 đơn vị","84 chục"],answer:"8 chục và 4 đơn vị",hint:"Đọc chữ số hàng chục ở bên trái và chữ số hàng đơn vị ở bên phải.",explanation:"84 = 80 + 4, tức 8 chục và 4 đơn vị."},
+ {type:"mc",text:"45 − 20 = ?",options:["65","23","25","35"],answer:"25",hint:"20 là 2 chục. Bớt 2 chục khỏi 4 chục, giữ nguyên 5 đơn vị.",explanation:"45 − 20 = 25."}]},
+ {name:"Đồng bằng",level:"Nhận biết",image:"field",speed:45,obstacles:["Kiện rơm chắn lối","Cầu qua mương","Xe chở nông sản","Cổng nông trại"],questions:[
+ {type:"mc",text:"Mỗi giỏ có 2 quả cam. 4 giỏ có tất cả bao nhiêu quả cam?",options:["6 quả","8 quả","4 quả","10 quả"],answer:"8 quả",hint:"Có 4 nhóm, mỗi nhóm 2 quả. Viết 2 + 2 + 2 + 2 rồi tính.",explanation:"2 × 4 = 8 quả cam."},
+ {type:"mc",text:"5 × 3 = ?",options:["8","10","15","20"],answer:"15",hint:"Số 5 được lấy 3 lần. Hãy cộng 5 ba lần hoặc đếm thêm 5.",explanation:"5 + 5 + 5 = 15."},
+ {type:"mc",text:"Một tuần có bao nhiêu ngày?",options:["5 ngày","6 ngày","7 ngày","8 ngày"],answer:"7 ngày",hint:"Kể tên các ngày từ thứ Hai đến Chủ nhật, đếm đủ từng ngày.",explanation:"Một tuần có 7 ngày, từ thứ Hai đến Chủ nhật."},
+ {type:"mc",text:"Đơn vị nào thích hợp để đo độ dài cây bút chì?",options:["kg","lít","giờ","cm"],answer:"cm",hint:"Bút chì là đồ vật nhỏ cần đo độ dài. Loại các đơn vị đo khối lượng, dung tích và thời gian.",explanation:"Xăng-ti-mét (cm) là đơn vị đo độ dài phù hợp."}]},
+ {name:"Vùng đồi núi",level:"Thông hiểu",image:"mountain",speed:60,obstacles:["Tảng đá trên đường","Cây đổ chắn lối","Cổng đèo","Cầu gỗ"],questions:[
+ {type:"mc",text:"Mai có 36 nhãn vở, Nam có ít hơn Mai 9 nhãn vở. Nam có bao nhiêu nhãn vở?",options:["45 nhãn vở","27 nhãn vở","35 nhãn vở","26 nhãn vở"],answer:"27 nhãn vở",hint:"Nam có ít hơn Mai nên dùng phép trừ. Tách 9 thành 6 và 3, trừ lần lượt.",explanation:"36 − 9 = 27 (nhãn vở)."},
+ {type:"mc",text:"Một sợi dây dài 1 m. Cắt đi 30 cm. Sợi dây còn lại dài bao nhiêu?",options:["70 cm","31 cm","97 cm","30 cm"],answer:"70 cm",hint:"Đổi 1 m ra xăng-ti-mét. Sau đó lấy độ dài ban đầu trừ phần đã cắt.",explanation:"1 m = 100 cm; 100 − 30 = 70 cm."},
+ {type:"mc",text:"Tìm số còn thiếu: 18 + ? = 25.",options:["6","7","8","43"],answer:"7",hint:"Muốn tìm số hạng chưa biết, lấy tổng trừ số hạng đã biết.",explanation:"25 − 18 = 7, nên 18 + 7 = 25."},
+ {type:"mc",text:"Có 4 nhóm học sinh, mỗi nhóm 5 bạn. Phép tính nào tính đúng tổng số bạn?",options:["4 + 5","5 − 4","5 × 4","5 + 4 + 4"],answer:"5 × 4",hint:"Mỗi nhóm là 5 bạn và có 4 nhóm như vậy. Viết phép cộng các số bằng nhau rồi chuyển thành phép nhân.",explanation:"5 + 5 + 5 + 5 = 5 × 4 = 20."}]},
+ {name:"Đường ven biển",level:"Thông hiểu",image:"coast",speed:75,obstacles:["Phao cứu hộ","Rào chắn cát","Thuyền neo bên đường","Cổng bãi biển"],questions:[
+ {type:"write",text:"Lan có 24 vỏ sò. Lan tặng bạn 7 vỏ sò. Lan còn bao nhiêu vỏ sò?",answer:"17",accepted:["17 vỏ sò"],hint:"Số vỏ sò giảm đi. Hãy lấy số vỏ sò lúc đầu trừ số đã tặng. Có thể tách 7 thành 4 và 3.",explanation:"24 − 7 = 17 (vỏ sò)."},
+ {type:"write",text:"Có 15 chiếc phao chia đều cho 3 nhóm. Mỗi nhóm được bao nhiêu chiếc phao?",answer:"5",accepted:["5 chiếc phao","5 phao"],hint:"Chia 15 đồ vật thành 3 phần bằng nhau. Tìm số mà lấy 3 lần thì được 15.",explanation:"15 : 3 = 5 (chiếc phao)."},
+ {type:"write",text:"Một chiếc thuyền đồ chơi giá 35 nghìn đồng. Em có 50 nghìn đồng. Mua thuyền xong còn bao nhiêu nghìn đồng?",answer:"15",accepted:["15 nghìn đồng","15000","15000 đồng"],hint:"Đơn vị đang dùng là nghìn đồng. Muốn biết còn lại, lấy số tiền em có trừ số tiền mua thuyền.",explanation:"50 − 35 = 15 (nghìn đồng)."},
+ {type:"write",text:"Bây giờ là 8 giờ. Sau 3 giờ nữa sẽ là mấy giờ?",answer:"11",accepted:["11 giờ"],hint:"Đếm thêm 3 giờ, mỗi lần tăng 1 giờ, bắt đầu từ 8 giờ.",explanation:"8 + 3 = 11, nên sẽ là 11 giờ."}]},
+ {name:"Đường cao tốc",level:"Vận dụng",image:"highway",speed:90,obstacles:["Rào công trình","Trạm thu phí mô phỏng","Cổng kiểm tra an toàn","Cổng về đích"],questions:[
+ {type:"write",text:"Có 4 xe, mỗi xe chở 5 bạn. Sau đó thêm 3 bạn nữa. Có tất cả bao nhiêu bạn?",answer:"23",accepted:["23 bạn"],hint:"Tính số bạn trên 4 xe trước bằng phép nhân. Tiếp theo cộng thêm 3 bạn.",explanation:"5 × 4 = 20; 20 + 3 = 23 (bạn)."},
+ {type:"write",text:"Kho có 64 hộp bút. Buổi sáng phát 18 hộp, buổi chiều phát 12 hộp. Kho còn bao nhiêu hộp?",answer:"34",accepted:["34 hộp","34 hộp bút"],hint:"Tính tổng số hộp đã phát bằng phép cộng. Lấy 64 trừ tổng vừa tìm được.",explanation:"18 + 12 = 30; 64 − 30 = 34 (hộp)."},
+ {type:"write",text:"Mỗi nhóm trồng 5 cây. Có 4 nhóm, trong đó 3 cây bị héo. Còn bao nhiêu cây khỏe?",answer:"17",accepted:["17 cây"],hint:"Tính tổng cây của 4 nhóm bằng phép nhân. Bớt đi 3 cây bị héo.",explanation:"5 × 4 = 20; 20 − 3 = 17 (cây)."},
+ {type:"write",text:"Từ ba chữ số 2, 4, 9, hãy lập số có hai chữ số lớn nhất (không lặp chữ số).",answer:"94",accepted:[],hint:"Để số lớn nhất, chọn chữ số lớn nhất làm hàng chục, rồi chọn chữ số lớn nhất trong các chữ số còn lại làm hàng đơn vị.",explanation:"Chọn 9 ở hàng chục và 4 ở hàng đơn vị được số 94."}]}
+ ]};

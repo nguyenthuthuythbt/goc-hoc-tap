@@ -459,7 +459,8 @@ main .tb.mo{border-color:#ffb300;box-shadow:0 7px 0 #c97f00,0 0 24px #ffc83d}
 
 /* ---------- Cú Ohmin đua xe (duaxe.js) ---------- */
 main a.dau-truong.dua-xe{background:linear-gradient(90deg,#0f74ea,#18c4f2)}
-@media(min-width:821px){main a.dau-truong{grid-column:2}main a.dau-truong.dua-xe{grid-column:1}}
+@media(min-width:821px){main a.dau-truong{grid-column:2}main a.dau-truong.dua-xe{grid-column:1}main a.dau-truong.happy{grid-column:1/-1}}
+main a.dau-truong.happy{background:linear-gradient(90deg,#d6202a,#ff7a1a)}
 body.dua .cu-goc{display:none}
 body.dua main{max-width:1320px}
 .dx-canh{display:block;width:100%;aspect-ratio:960/600;border-radius:22px}

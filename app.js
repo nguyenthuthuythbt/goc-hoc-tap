@@ -575,7 +575,8 @@
         el("span", { class: "anh", style: "background-image:url(img/cu-tieng-anh.jpg)" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, CH.tiengAnh),
         el("span", { class: "sao", "aria-label": `${saoTiengAnh()} trên 3 sao` }, "★".repeat(saoTiengAnh()), el("em", null, "★".repeat(3 - saoTiengAnh()))))),
       window.DUAXE && el("a", { class: "dau-truong dua-xe", href: "#/dua" }, "🏎️ Cú Ohmin đua xe"),
-      el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề · ", cup ? `con có ${cup} cúp vàng · đạt ` : "đạt ", el("span", { "aria-label": "9 điểm trở lên" }, "9", el("sup", null, "+")), " điểm nhận cúp vàng")));
+      el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề · ", cup ? `con có ${cup} cúp vàng · đạt ` : "đạt ", el("span", { "aria-label": "9 điểm trở lên" }, "9", el("sup", null, "+")), " điểm nhận cúp vàng"),
+      el("a", { class: "dau-truong happy", href: "happy-racing/index.html", target: "_blank", rel: "noopener" }, "🏁 Happy Racing · Đường đua tri thức")));
   }
 
   // Sao English 3: bài tiếng Anh tự ghi các phần đã làm vào máy (lesson-done-g3-…); cứ 3 phần được 1 sao như môn khác
