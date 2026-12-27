@@ -103,7 +103,7 @@ class RoadWorld extends Raceway {
  frame(now){
   this.motionFrame=0;if(!this.worldRunning||!this.roadPlayers.length)return;let f=this.focus();if(!f)return;
   // Cap pixel load on tablets and phones. Never run indefinitely while stopped.
-  let rect=this.c.getBoundingClientRect();if(!rect.width||!rect.height)return;let dpr=Math.min(window.devicePixelRatio||1,1.6),W=Math.round(Math.min(1200,rect.width*dpr)),H=Math.round(W*rect.height/rect.width);
+  let rect=this.c.getBoundingClientRect();if(!rect.width||!rect.height)return;let dpr=Math.min(window.devicePixelRatio||1,1.6),W=Math.round(Math.min(rect.width>930?1920:1200,rect.width*dpr)),H=Math.round(W*rect.height/rect.width);
   if(this.c.width!==W||this.c.height!==H){this.c.width=W;this.c.height=H}this.W=W;this.H=H;this.polys=[];this.labels=[];this.tags=[];
   let focusPos=this.position(f,now);this.camera=focusPos;this.scroll=focusPos;let stage=f.roadObstacle?.stage??f.queue[Math.min(f.pos,f.queue.length-1)]?.stage??0;this.stage=stage;
   this.backdrop(stage);let n=this.roadPlayers.length,width=n===1?7.0:n*3.1;this.road(width,stage,focusPos);let objects=[];

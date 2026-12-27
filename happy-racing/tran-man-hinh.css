@@ -1,0 +1,46 @@
+/* Tràn màn hình máy tính (cô Thủy muốn 27/12/2026). Chỉ đổi bố cục khi màn hình rộng từ 931px; tranh, xe, luật chơi giữ nguyên. */
+@media(min-width:931px){
+main{max-width:none!important;width:auto!important;padding-left:3vw!important;padding-right:3vw!important}
+body:has(#play:not([hidden])){overflow:hidden}
+body:has(#play:not([hidden])) header{position:fixed!important;inset:0 0 auto 0;z-index:30;max-width:none!important;width:auto!important;margin:0!important;padding:8px 16px!important;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none}
+body:has(#play:not([hidden])) header *{pointer-events:auto}
+#play::before{content:"";position:absolute;inset:0 0 auto 0;height:66px;z-index:31;background:linear-gradient(#0b1f35e6,#0b1f3599 70%,#0b1f3500);pointer-events:none}
+#play:not([hidden]){position:fixed;inset:0;margin:0;padding:0;z-index:10;overflow:hidden;max-width:none;width:auto}
+#play .raceTop{position:absolute;z-index:32;top:6px;left:270px;right:430px;margin:0!important;display:flex;justify-content:center;gap:18px;pointer-events:none}
+#play .raceTop *{pointer-events:auto}
+#play #stageName{display:none}
+#play .raceTop .eyebrow{display:none}
+#play .raceStats{display:flex;gap:8px;align-items:center}
+#play .raceStats>div{padding:3px 12px!important;display:flex;gap:8px;align-items:center;min-width:0}
+#play .raceStats small{white-space:nowrap}
+#play .raceStats strong{font-size:1.3rem;margin:0}
+#play .raceStats button{padding:8px 12px;min-height:0;white-space:nowrap}
+#play .race-layout{position:absolute;inset:0;display:block!important}
+#play .track-shell{position:absolute!important;inset:0!important;padding:0!important;border:0;border-radius:0;box-shadow:none;background:#0b263f}
+#play .chase-view{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;aspect-ratio:auto!important;max-height:none!important;width:auto!important}
+#play .track-head,#play .compact-lanes,#play .player-heading{display:none!important}
+#play .milestones{position:absolute;z-index:6;top:70px;left:16px;right:calc(var(--the) + 32px);margin:0!important;gap:6px;max-width:900px}
+#play .chase-top{top:114px;left:16px;right:calc(var(--the) + 32px)}
+#play .chase-status{top:116px;left:calc((100% - var(--the) - 16px)/2)}
+#play .race-layout{--the:clamp(360px,31vw,560px)}
+#play .mission-deck{position:absolute;z-index:20;top:70px;right:16px;bottom:16px;width:var(--the);overflow:auto;scrollbar-width:thin}
+#play .player-card{box-shadow:0 12px 34px #0008}
+/* hai người: mỗi bạn một thẻ ở hai bên, xe chạy ở giữa */
+#play .race-layout[data-layout="parallel"]:has(.player-grid[style*="--players: 2"]){--the:clamp(290px,27vw,480px)}
+#play .race-layout[data-layout="parallel"] .mission-deck{left:16px;width:auto;pointer-events:none}
+#play .race-layout[data-layout="parallel"] .player-card{pointer-events:auto}
+#play .race-layout[data-layout="parallel"] .player-grid[style*="--players: 2"]{grid-template-columns:var(--the) var(--the);justify-content:space-between}
+#play .race-layout[data-layout="parallel"]:has(.player-grid[style*="--players: 2"]) :is(.milestones,.chase-top){left:calc(var(--the) + 32px)}
+#play .race-layout[data-layout="parallel"] .chase-status{left:50%}
+/* ba, bốn người: cảnh đua ở trên, thẻ ở dưới */
+#play .race-layout[data-layout="parallel"]:has(.player-grid:is([style*="--players: 3"],[style*="--players: 4"])){--the:-16px}
+#play .race-layout[data-layout="parallel"]:has(.player-grid:is([style*="--players: 3"],[style*="--players: 4"])) .chase-view{bottom:52vh}
+#play .race-layout[data-layout="parallel"]:has(.player-grid:is([style*="--players: 3"],[style*="--players: 4"])) .mission-deck{top:auto;height:calc(52vh - 20px);bottom:10px}
+#play .player-grid:is([style*="--players: 3"],[style*="--players: 4"]){grid-template-columns:repeat(var(--players),minmax(0,1fr))}
+}
+@media(min-width:1500px){
+#play .race-layout[data-layout="focus"] .player-grid .player-card .player-question{font-size:2.1rem!important}
+#play .race-layout[data-layout="focus"] .player-grid .parallel-option{font-size:1.9rem!important;min-height:84px!important}
+#play .race-layout[data-layout="parallel"] .player-grid .player-card .player-question{font-size:1.8rem!important}
+#play .race-layout[data-layout="parallel"] .player-grid .parallel-option{font-size:1.6rem!important;min-height:74px!important}
+}
