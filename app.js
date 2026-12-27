@@ -574,8 +574,7 @@
       }), window.TIENG_ANH && el("a", { class: "o-cu", href: "#/tieng-anh", style: "--m:#0f8f8a" },
         el("span", { class: "anh", style: "background-image:url(img/cu-tieng-anh.jpg)" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, CH.tiengAnh),
         el("span", { class: "sao", "aria-label": `${saoTiengAnh()} trên 3 sao` }, "★".repeat(saoTiengAnh()), el("em", null, "★".repeat(3 - saoTiengAnh()))))),
-      el("a", { class: "dau-truong happy", href: "happy-racing/index.html", target: "_blank", rel: "noopener" }, "🏁 Happy Racing · Đường đua tri thức"),
-      window.DUAXE && el("a", { class: "dau-truong dua-xe", href: "#/dua" }, "🏎️ Cú Ohmin đua xe"),
+      el("a", { class: "dau-truong happy", href: "happy-racing/index.html" }, "🏁 Happy Racing"),
       el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề · ", cup ? `con có ${cup} cúp vàng · đạt ` : "đạt ", el("span", { "aria-label": "9 điểm trở lên" }, "9", el("sup", null, "+")), " điểm nhận cúp vàng")));
   }
 
@@ -730,9 +729,8 @@
     window.scrollTo(0, 0);
     const m = loai === "mon" && window.MON.find((x) => String(x.lop) === a && x.ma === c);
     window.LUYENDE.dung();
-    if (window.DUAXE) window.DUAXE.thoat();
     if (loai === "tieng-anh" && window.TIENG_ANH) trangTiengAnh();
-    else if (loai === "dua" && window.DUAXE) window.DUAXE.ve(app, { el, nut, chu, tron, doc, ghi, veCau, KHOA, batKeu: (f) => { keuRieng = f; } });
+    else if (loai === "dua") location.replace("happy-racing/index.html"); // đường dẫn trò cũ
     else if (loai === "quan-tri") KHOA.trangQuanTri(app, nhomKhoa());
     else if (loai === "de") {
       const d = window.DE_THI.find((x) => x.id === a);
@@ -744,4 +742,22 @@
   }
   window.addEventListener("hashchange", dinhTuyen);
   dinhTuyen();
+})();
+
+// Cửa sổ app để mở nhiều ngày vẫn nhớ bản cũ: mỗi khi quay lại trang chủ thì hỏi web xem có bản mới không, có thì tải lại.
+(function tuCapNhat() {
+  const the = document.querySelector('script[src*="app.js?v="]'), ban = the && the.getAttribute("src").split("v=")[1];
+  if (!ban) return; // bản trên máy không đánh số
+  let luc = 0;
+  async function xem() {
+    if (document.hidden || !/^(#\/?)?$/.test(location.hash) || Date.now() - luc < 60000) return;
+    luc = Date.now();
+    try {
+      const m = (await (await fetch("index.html?moi=" + luc, { cache: "no-store" })).text()).match(/app\.js\?v=([^"]+)/);
+      if (!m || m[1] === ban || sessionStorage.getItem("tv3:daTaiLai") === m[1]) return;
+      sessionStorage.setItem("tv3:daTaiLai", m[1]); // chỉ tự tải lại một lần cho mỗi bản
+      await fetch(location.pathname, { cache: "reload" }); location.reload();
+    } catch (e) { /* mất mạng thì thôi */ }
+  }
+  document.addEventListener("visibilitychange", xem); window.addEventListener("focus", xem); window.addEventListener("hashchange", xem); xem();
 })();

@@ -44,3 +44,6 @@ body:has(#play:not([hidden])) header *{pointer-events:auto}
 #play .race-layout[data-layout="parallel"] .player-grid .player-card .player-question{font-size:1.8rem!important}
 #play .race-layout[data-layout="parallel"] .player-grid .parallel-option{font-size:1.6rem!important;min-height:74px!important}
 }
+/* đường về Góc học tập: chỉ hiện ở trang chủ của trò */
+.ve-app{text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.tools:has(#homeBtn:not([hidden])) .ve-app{display:none}
