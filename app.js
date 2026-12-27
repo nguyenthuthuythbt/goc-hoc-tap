@@ -29,7 +29,9 @@
   }
   const doc = (khoa) => { try { return JSON.parse(localStorage.getItem(CH.tienTo + khoa)); } catch { return null; } };
   const ghi = (khoa, v) => { try { localStorage.setItem(CH.tienTo + khoa, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } };
+  let keuRieng = null; // trò đua xe tự hiện lời khen trên đường đua
   function keu(ok) {
+    if (keuRieng) return keuRieng(ok);
     window.LINHVAT.traLoi(ok); // mọi câu trả lời đều đi qua đây
   }
   const gon = (s) => s.normalize("NFC").replace(/(\d)[\s.](?=\d{3}(\D|$))/g, "$1").toLowerCase().replace(/[.!?,]/g, "").replace(/\s+/g, " ").trim();
@@ -572,6 +574,7 @@
       }), window.TIENG_ANH && el("a", { class: "o-cu", href: "#/tieng-anh", style: "--m:#0f8f8a" },
         el("span", { class: "anh", style: "background-image:url(img/cu-tieng-anh.jpg)" }, el("img", { src: "img/cu-tieng-anh.jpg", alt: "" })), el("b", null, CH.tiengAnh),
         el("span", { class: "sao", "aria-label": `${saoTiengAnh()} trên 3 sao` }, "★".repeat(saoTiengAnh()), el("em", null, "★".repeat(3 - saoTiengAnh()))))),
+      window.DUAXE && el("a", { class: "dau-truong dua-xe", href: "#/dua" }, "🏎️ Cú Ohmin đua xe"),
       el("a", { class: "dau-truong", href: "#/de" }, "🏆 Đấu trường luyện đề · ", cup ? `con có ${cup} cúp vàng · đạt ` : "đạt ", el("span", { "aria-label": "9 điểm trở lên" }, "9", el("sup", null, "+")), " điểm nhận cúp vàng")));
   }
 
@@ -726,7 +729,9 @@
     window.scrollTo(0, 0);
     const m = loai === "mon" && window.MON.find((x) => String(x.lop) === a && x.ma === c);
     window.LUYENDE.dung();
+    if (window.DUAXE) window.DUAXE.thoat();
     if (loai === "tieng-anh" && window.TIENG_ANH) trangTiengAnh();
+    else if (loai === "dua" && window.DUAXE) window.DUAXE.ve(app, { el, nut, chu, tron, doc, ghi, veCau, KHOA, batKeu: (f) => { keuRieng = f; } });
     else if (loai === "quan-tri") KHOA.trangQuanTri(app, nhomKhoa());
     else if (loai === "de") {
       const d = window.DE_THI.find((x) => x.id === a);
