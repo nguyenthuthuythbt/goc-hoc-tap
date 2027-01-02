@@ -489,8 +489,8 @@ class Raceway{
  this.obstacle(lane(this.active),Math.max(-3,this.obs));
  this.teams.forEach((team,i)=>{let z=2.5+Math.min(4,team.points*.53)+(i===this.active?.26:0);this.car(lane(i),z,i,i===this.active);});
  this.polys.sort((a,b)=>b.depth-a.depth);for(let p of this.polys){c.beginPath();p.ps.forEach((pt,i)=>i?c.lineTo(...pt):c.moveTo(...pt));c.closePath();c.fillStyle=p.fill;c.fill()}
- for(let l of this.labels){let p=this.project(l.p);if(!p)continue;c.fillStyle=l.col;c.font="900 "+l.size+"px Arial";c.textAlign="center";c.fillText(l.label,p[0],p[1])}
- for(let t of this.tags){if(!t.p)continue;let [x,y]=t.p,fs=Math.max(11,W*.018);c.font="900 "+fs+"px Arial";let tw=c.measureText(t.label).width+12;c.fillStyle=t.active?"#fff9dc":"#142e40ee";c.fillRect(x-tw/2,y-fs,tw,fs+7);c.fillStyle=t.active?"#122a3c":"white";c.textAlign="center";c.fillText(t.label,x,y+2)}
+ for(let l of this.labels){let p=this.project(l.p);if(!p)continue;c.fillStyle=l.col;c.font="900 "+l.size+"px \"Chu SGK\",\"Times New Roman\",serif";c.textAlign="center";c.fillText(l.label,p[0],p[1])}
+ for(let t of this.tags){if(!t.p)continue;let [x,y]=t.p,fs=Math.max(11,W*.018);c.font="900 "+fs+"px \"Chu SGK\",\"Times New Roman\",serif";let tw=c.measureText(t.label).width+12;c.fillStyle=t.active?"#fff9dc":"#142e40ee";c.fillRect(x-tw/2,y-fs,tw,fs+7);c.fillStyle=t.active?"#122a3c":"white";c.textAlign="center";c.fillText(t.label,x,y+2)}
  this.raf=requestAnimationFrame(this.render)
  }
 }
@@ -696,7 +696,7 @@ class RoadWorld extends Raceway {
   let atlasIdx=stage===0?[3,10,11,10][variant]:stage===1?[5,-1,-1,11][variant]:stage===2?[7,-1,11,-1][variant]:stage===3?[10,3,-1,11][variant]:[3,11,11,11][variant];
   let rendered=atlasIdx>=0&&this.sprite(this.propArt,atlasIdx,x,z,this.roadPlayers.length===1?(atlasIdx===11?3.65:3.7):(atlasIdx===11?2.85:2.3),open&&atlasIdx===3?1.7:0);
   if(!rendered){this.polys=[];let saveS=this.stage,saveV=this.variant;this.stage=stage;this.variant=variant;this.obstacle(x,z);this.stage=saveS;this.variant=saveV;this.flushMeshes();this.tags=[];}
-  let pp=this.project([x,this.roadPlayers.length===1?4.6:atlasIdx===11?3.0:1.75,z]);if(!pp||open)return;let c=this.ctx,r=Math.max(9,this.fz(z)*.24);c.beginPath();c.arc(pp[0],pp[1]-r*.45,r,0,Math.PI*2);c.fillStyle="#fff0a3";c.fill();c.lineWidth=2;c.strokeStyle="#dba531";c.stroke();c.fillStyle="#6e490f";c.textAlign="center";c.textBaseline="middle";c.font="700 "+Math.round(r*1.37)+"px Arial";c.fillText("?",pp[0],pp[1]-r*.45);
+  let pp=this.project([x,this.roadPlayers.length===1?4.6:atlasIdx===11?3.0:1.75,z]);if(!pp||open)return;let c=this.ctx,r=Math.max(9,this.fz(z)*.24);c.beginPath();c.arc(pp[0],pp[1]-r*.45,r,0,Math.PI*2);c.fillStyle="#fff0a3";c.fill();c.lineWidth=2;c.strokeStyle="#dba531";c.stroke();c.fillStyle="#6e490f";c.textAlign="center";c.textBaseline="middle";c.font="700 "+Math.round(r*1.37)+"px \"Chu SGK\",\"Times New Roman\",serif";c.fillText("?",pp[0],pp[1]-r*.45);
  }
  drawCar(x,z,p,now){let c=this.ctx,moving=!!p.roadMotion&&this.motionT(p,now)<1;this.glowShadow(x,z,1.45,.33);let w=this.roadPlayers.length===1?2.8:2.65,bob=moving?Math.sin(now*.019+p.id)*Math.min(2.5,this.W*.004):0;
   const cb=this.project([x,.06,z]);if(cb&&moving)this.splash(cb,w*.8,this.pace(p,now)*(.65+.6*Math.abs(this.slide())),this.slide(),this.dust(),now);if(!this.carTurn(x,z,p,now,w,bob)){this.polys=[];let saved=this.scroll;this.scroll=moving?now*.008:0;this.car(x,z,p.id,p.id===this.focusId);this.flushMeshes();this.scroll=saved;this.tags=[]}
@@ -705,7 +705,7 @@ class RoadWorld extends Raceway {
  carTurn(x,z,p,now,w,bob){const c=this.ctx,b=this.project([x,.06,z]);if(!b)return false;c.save();c.translate(b[0],b[1]);c.rotate(this.tilt(p,now,.13));c.translate(-b[0],-b[1]);const ok=this.sprite(this.carArt,p.id,x,z,w,.06,bob);c.restore();return ok}
  nameTag(x,z,p){this.names.push([x,z,p])}
  drawName(x,z,p){const c=this.ctx;
-  let pt=this.project([x,.16,z]);if(pt){let fs=Math.max(11,Math.min(19,this.W*.021)),label=(p.robot?"🤖 ":"")+String(p.name).slice(0,16);c.font="700 "+fs+"px Arial";let ww=Math.min(c.measureText(label).width+16,this.W*.24),h=fs+9,y=Math.min(this.H-h-6,pt[1]+9);c.fillStyle=p.id===this.focusId?"#102e40ee":"#192d3bc7";c.beginPath();if(c.roundRect)c.roundRect(pt[0]-ww/2,y,ww,h,6);else c.rect(pt[0]-ww/2,y,ww,h);c.fill();c.fillStyle="#ffffff";c.textBaseline="middle";c.textAlign="center";c.fillText(label,pt[0],y+h/2,ww-8);c.fillStyle=CAR_COLORS[p.id];c.fillRect(pt[0]-ww/2+5,y+3,4,h-6)}
+  let pt=this.project([x,.16,z]);if(pt){let fs=Math.max(11,Math.min(19,this.W*.021)),label=(p.robot?"🤖 ":"")+String(p.name).slice(0,16);c.font="700 "+fs+"px \"Chu SGK\",\"Times New Roman\",serif";let ww=Math.min(c.measureText(label).width+16,this.W*.24),h=fs+9,y=Math.min(this.H-h-6,pt[1]+9);c.fillStyle=p.id===this.focusId?"#102e40ee":"#192d3bc7";c.beginPath();if(c.roundRect)c.roundRect(pt[0]-ww/2,y,ww,h,6);else c.rect(pt[0]-ww/2,y,ww,h);c.fill();c.fillStyle="#ffffff";c.textBaseline="middle";c.textAlign="center";c.fillText(label,pt[0],y+h/2,ww-8);c.fillStyle=CAR_COLORS[p.id];c.fillRect(pt[0]-ww/2+5,y+3,4,h-6)}
  }
  frame(now){
   this.motionFrame=0;if(!this.worldRunning||!this.roadPlayers.length)return;let f=this.focus();if(!f)return;
@@ -803,7 +803,7 @@ class BoatWorld extends RoadWorld {
  drawObstacle(x, z, p, stage, variant, open) {
   if (z < -4 || z > 135) return; const t = [[10, 3, 12, 11], [5, 10, 4, 12], [7, 12, 7, 3], [10, 7, 12, 11], [13, 12, 13, 11]][stage][variant], one = this.roadPlayers.length === 1, w = (t === 11 ? 3.9 : t === 13 ? 3.1 : 2.7) * (one ? 1.05 : .82);
   this.sprite(this.propArt, t, x, z, w); if (open) return;
-  const q = this.project([x, t === 11 ? w : w * .95, z]); if (!q) return; const c = this.ctx, r = Math.max(9, this.fz(z) * .24); c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fillStyle = "#fff0a3"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#dba531"; c.stroke(); c.fillStyle = "#6e490f"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 " + Math.round(r * 1.37) + "px Arial"; c.fillText("?", q[0], q[1]);
+  const q = this.project([x, t === 11 ? w : w * .95, z]); if (!q) return; const c = this.ctx, r = Math.max(9, this.fz(z) * .24); c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fillStyle = "#fff0a3"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#dba531"; c.stroke(); c.fillStyle = "#6e490f"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 " + Math.round(r * 1.37) + "px \"Chu SGK\",\"Times New Roman\",serif"; c.fillText("?", q[0], q[1]);
  }
  drawCar(x, z, p, now) {
   const c = this.ctx, m = p.roadMotion, t = this.motionT(p, now), moving = !!m && t < 1, one = this.roadPlayers.length === 1, pass = moving && m.kind === "pass", stage = this.stage;
@@ -886,7 +886,7 @@ class PlaneWorld extends RoadWorld {
  drawObstacle(x, z, p, stage, variant, open) {
   if (z < -4 || z > 135) return; const t = [[6, 1, 2, 0], [9, 0, 6, 8], [3, 6, 2, 8], [6, 8, 3, 9], [6, 15, 3, 11]][stage][variant], one = this.roadPlayers.length === 1, w = (t === 6 ? 3.6 : t === 11 ? 3.9 : 2.7) * (one ? 1.05 : .82), y = t === 6 || t === 11 ? .1 : .5;
   p.throughRing = t === 6 || t === 11; this.sprite(this.propArt, t, x, z, w, y); if (open) return;
-  const q = this.project([x, y + w * 1.08, z]); if (!q) return; const c = this.ctx, r = Math.max(9, this.fz(z) * .24); c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fillStyle = "#fff0a3"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#dba531"; c.stroke(); c.fillStyle = "#6e490f"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 " + Math.round(r * 1.37) + "px Arial"; c.fillText("?", q[0], q[1]);
+  const q = this.project([x, y + w * 1.08, z]); if (!q) return; const c = this.ctx, r = Math.max(9, this.fz(z) * .24); c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fillStyle = "#fff0a3"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#dba531"; c.stroke(); c.fillStyle = "#6e490f"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 " + Math.round(r * 1.37) + "px \"Chu SGK\",\"Times New Roman\",serif"; c.fillText("?", q[0], q[1]);
  }
  drawCar(x, z, p, now) {
   const c = this.ctx, m = p.roadMotion, t = this.motionT(p, now), moving = !!m && t < 1, one = this.roadPlayers.length === 1, pass = moving && m.kind === "pass", ring = p.throughRing;

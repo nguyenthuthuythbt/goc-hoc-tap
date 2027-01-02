@@ -265,3 +265,5 @@ body.playing .ve-app{display:none}
 @media(max-width:999px){.brand b{font-size:.92rem;letter-spacing:.02em}.brand small{font-size:.75rem}}
 @media(min-width:1000px){#play .arena.read .chip{font-size:calc(.48*var(--fs))}}
 @media(max-width:999px){.ct-car{top:16.5%;font-size:clamp(.8rem,3.4vw,1.7rem)}}
+/* điện thoại: nhãn "DỪNG · TRẢ LỜI" xuống dưới, khỏi che tên chặng */
+@media(max-width:600px){.chase-status{top:48px!important}}

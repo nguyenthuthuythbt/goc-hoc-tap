@@ -64,8 +64,8 @@ class Raceway{
  this.obstacle(lane(this.active),Math.max(-3,this.obs));
  this.teams.forEach((team,i)=>{let z=2.5+Math.min(4,team.points*.53)+(i===this.active?.26:0);this.car(lane(i),z,i,i===this.active);});
  this.polys.sort((a,b)=>b.depth-a.depth);for(let p of this.polys){c.beginPath();p.ps.forEach((pt,i)=>i?c.lineTo(...pt):c.moveTo(...pt));c.closePath();c.fillStyle=p.fill;c.fill()}
- for(let l of this.labels){let p=this.project(l.p);if(!p)continue;c.fillStyle=l.col;c.font="900 "+l.size+"px Arial";c.textAlign="center";c.fillText(l.label,p[0],p[1])}
- for(let t of this.tags){if(!t.p)continue;let [x,y]=t.p,fs=Math.max(11,W*.018);c.font="900 "+fs+"px Arial";let tw=c.measureText(t.label).width+12;c.fillStyle=t.active?"#fff9dc":"#142e40ee";c.fillRect(x-tw/2,y-fs,tw,fs+7);c.fillStyle=t.active?"#122a3c":"white";c.textAlign="center";c.fillText(t.label,x,y+2)}
+ for(let l of this.labels){let p=this.project(l.p);if(!p)continue;c.fillStyle=l.col;c.font="900 "+l.size+"px \"Chu SGK\",\"Times New Roman\",serif";c.textAlign="center";c.fillText(l.label,p[0],p[1])}
+ for(let t of this.tags){if(!t.p)continue;let [x,y]=t.p,fs=Math.max(11,W*.018);c.font="900 "+fs+"px \"Chu SGK\",\"Times New Roman\",serif";let tw=c.measureText(t.label).width+12;c.fillStyle=t.active?"#fff9dc":"#142e40ee";c.fillRect(x-tw/2,y-fs,tw,fs+7);c.fillStyle=t.active?"#122a3c":"white";c.textAlign="center";c.fillText(t.label,x,y+2)}
  this.raf=requestAnimationFrame(this.render)
  }
 }

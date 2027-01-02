@@ -47,3 +47,8 @@ body:has(#play:not([hidden])) header *{pointer-events:auto}
 /* đường về Góc học tập: chỉ hiện ở trang chủ của trò */
 .ve-app{text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .tools:has(#homeBtn:not([hidden])) .ve-app{display:none}
+/* 2/1/2027: cửa sổ hẹp (931–1279px) khi đang đua: nút trên cùng chỉ còn biểu tượng, khỏi đè lên ô điểm */
+@media(min-width:931px) and (max-width:1279px){
+body:has(#play:not([hidden])) header .tools span,body:has(#play:not([hidden])) header .brand small{display:none}
+#play .raceTop{left:230px;right:250px;gap:8px}
+}
