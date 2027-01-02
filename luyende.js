@@ -83,7 +83,7 @@
 
   function cacCua(app, des) {
     app.replaceChildren(el("p", null, el("a", { href: "#/" }, "← Trang chủ")), el("h1", null, "🏆 Đấu trường luyện đề"),
-      el("p", { class: "goi-sach" }, "Chọn một cửa để vào làm đề."),
+      el("p", { class: "goi-sach" }, "Chọn một cửa để vào đường đua."),
       el("div", { class: "cac-cua" }, CUA.map(([ma, ten, hinh, mau, ta]) => {
         const ds = des.filter((d) => kyCua(d) === ma), diem = ds.map((d) => doc("de:" + d.id)).filter((x) => x != null), cup = diem.filter((x) => x >= 9).length;
         return el("a", { class: "cua", href: "#/de/cua-" + ma, style: "--m:" + mau }, el("span", { class: "cua-hinh", "aria-hidden": "true" }, hinh), el("strong", null, ten), el("small", null, ta),
@@ -93,13 +93,13 @@
 
   function danhSach(app, des, cua) {
     app.replaceChildren(el("p", null, el("a", { href: "#/de" }, "← Chọn cửa khác")), el("h1", null, `${cua[2]} ${cua[1]}`),
-      el("p", { class: "goi-sach" }, "Làm như thi thật: có đếm giờ, làm xong bấm Nộp bài mới biết đúng sai. Điểm được ghi là lần làm đầu."),
+      el("p", { class: "goi-sach" }, "Mỗi đề là một đường đua 5 chặng, có đếm giờ. Con chọn xe, chọn cách chơi rồi xuất phát. Điểm được ghi là lần làm đầu cả đường đua."),
       ...[...new Set(des.filter((d) => kyCua(d) === cua[0]).map((d) => d.mon))].map((mon) => el("section", null, el("h2", null, mon),
         el("div", { class: "grid" }, des.filter((d) => d.mon === mon && kyCua(d) === cua[0]).map((d) => {
           const diem = doc("de:" + d.id);
           const k = window.KHOA.khoa("de:" + d.id);
           return el("a", { class: "the co" + (k ? " bi-khoa" : ""), href: "#/de/" + d.id }, el("small", null, `${d.phut} phút · ${d.phan.reduce((n, p) => n + p.cau.length, 0)} câu`), el("strong", null, d.ten),
-            el("span", { class: "nhan" }, k ? "🔒 Đang khoá" : diem != null ? `${diem >= 9 ? "🏆" : "⭐"} ${diem}/10` : "Làm đề"));
+            el("span", { class: "nhan" }, k ? "🔒 Đang khoá" : diem != null ? `${diem >= 9 ? "🏆" : "⭐"} ${diem}/10` : "🏁 Vào đường đua"));
         })))));
   }
 
@@ -178,6 +178,8 @@
 
   g.LUYENDE = { dung: dungGio, ve(app, id) {
     const cua = CUA.find((c) => "cua-" + c[0] === id), d = g.DE_THI.find((x) => x.id === id);
+    // 2/1/2027: đề mở ở đường đua (dau-truong/, dựng bằng cong-cu/dung_dau_truong.py). Bản có máy chủ vẫn dùng trang đề cũ (lamDe).
+    if (d && !g.MAY) { location.replace("dau-truong/index.html?de=" + encodeURIComponent(d.id)); return; }
     d ? lamDe(app, d) : cua ? danhSach(app, g.DE_THI, cua) : cacCua(app, g.DE_THI);
   } };
 })(window);

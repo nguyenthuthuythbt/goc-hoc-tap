@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#10263f">
+<title>Đường đua tri thức</title>
+<link rel="stylesheet" href="kieu.css?v=90e05eb3">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🏁</span><div><b>ĐƯỜNG ĐUA TRI THỨC</b><small id="gSub"></small></div></div>
+  <div class="hud" id="hud" hidden>
+    <span class="pill" id="hMode"></span>
+    <span class="pill"><small>ĐÃ LÀM</small> <b id="hDone"></b></span>
+    <span class="pill" id="hScoreBox"><small>ĐÚNG</small> <b id="hScore"></b></span>
+    <span class="pill clock" id="hClock"></span>
+    <button class="gold" id="btnSubmit" type="button">Nộp bài 🏁</button>
+  </div>
+  <div class="tools"><a class="ve-app" id="veCua" href="../index.html#/de">← <span>Đấu trường</span></a><button id="audioBtn" type="button" aria-label="Bật tắt âm thanh">🔊</button><button id="bigBtn" type="button" aria-label="Chữ to hơn">A+</button><button id="fullBtn" type="button" aria-label="Toàn màn hình">⛶</button><button id="homeBtn" type="button" hidden aria-label="Trang đầu của đề">⌂</button></div>
+</header>
+
+<main id="home">
+  <div class="hero">
+    <div class="intro">
+      <div class="eyebrow"><span id="wIcon">🏎️</span> 5 CHẶNG ĐUA · <span id="wN"></span> CÂU HỎI</div>
+      <h1 id="wTitle"></h1>
+      <p id="wLead"></p>
+      <p class="diem-cu" id="diemCu" hidden></p>
+      <div class="herobtns"><button class="gold big" id="goSetup" type="button">Chọn cách chơi và xuất phát 🏁</button><button class="ghost" id="btnResume" type="button" hidden>▶ Chơi tiếp cuộc đua dở</button></div>
+    </div>
+    <div class="cover"><img data-src="assets/cover.webp" alt="Bìa Đường đua tri thức"><div class="cover-title" id="coverTitle">ĐƯỜNG ĐUA<br><strong id="coverXe"></strong></div></div>
+  </div>
+  <input type="hidden" id="stName"><input type="hidden" id="stClass">
+  <section class="panel">
+    <h2>Con muốn đua bằng gì?</h2>
+    <div class="chon-xe" id="chonXe"></div>
+  </section>
+  <section class="panel" id="setup">
+    <h2>Chọn cách chơi</h2>
+    <div class="modes" id="modes"></div>
+    <p class="desc" id="modeDesc"></p>
+    <div class="rivalbox" id="rivalBox" hidden></div>
+    <div class="settings">
+      <label id="lHow">Kiểu làm bài<select id="selHow"><option value="practice">Luyện tập: làm xong câu nào biết đúng sai câu đó</option><option value="mock">Thi thử: nộp bài mới biết đúng sai</option></select></label>
+      <label>Đường đua<select id="selScope"></select></label>
+      <label id="lCount">Có bao nhiêu đội?<select id="selCount"><option selected>2</option><option>3</option><option>4</option></select></label>
+      <label id="lRelay">Đổi người lái<select id="selRelay"><option value="stage">sau mỗi chặng</option><option value="q">sau mỗi câu</option></select></label>
+      <label id="lRobot">Sức của rô-bốt<select id="selRobot"><option value="0.55">Dễ (đúng khoảng 55%)</option><option value="0.74" selected>Vừa (đúng khoảng 74%)</option><option value="0.9">Khó (đúng khoảng 90%)</option></select></label>
+    </div>
+    <div id="names" class="names"></div>
+    <details id="classBox"><summary>👥 Danh sách bạn chơi: chia vào các đội</summary>
+      <p>Mỗi dòng một tên. Danh sách chỉ lưu trên máy này.</p>
+      <textarea id="classList" rows="5" placeholder="Minh Anh&#10;Bảo Ngọc&#10;Gia Huy"></textarea>
+      <button class="ghost" id="btnSplit" type="button">🔀 Trộn và chia đội</button>
+    </details>
+    <div class="rules" id="rules"></div>
+    <button class="gold start" id="btnStart" type="button">🏁 XUẤT PHÁT</button>
+  </section>
+  <h2 class="rt">5 chặng đua</h2>
+  <div class="route" id="route"></div>
+</main>
+
+<main id="play" hidden>
+  <nav id="nav" aria-label="Câu hỏi theo chặng"></nav>
+  <div class="arena" id="arena">
+    <section class="track" aria-label="Đường đua">
+      <canvas id="raceCanvas" width="900" height="500"></canvas>
+      <span class="chip tl" id="trackTag"></span><span class="chip tr"><b id="driveSpeed">0</b> km/h</span><span class="chip tc" id="driveMessage" data-motion="stop"></span>
+    </section>
+    <section class="passage" id="passage" hidden><div class="phead"><h3>📖 Bài đọc</h3><div class="pzoom"><button type="button" id="pzOut" aria-label="Chữ bài đọc nhỏ hơn">A−</button><button type="button" id="pzIn" aria-label="Chữ bài đọc to hơn">A+</button></div></div><div id="pt"></div></section>
+    <section class="quiz" id="quiz">
+      <div class="qscroll" id="qscroll">
+        <div class="qhead"><span class="tag" id="qTag"></span><span class="turn" id="turn" hidden></span></div>
+        <p class="ins" id="qi"></p>
+        <div class="qt" id="qt"></div>
+        <div class="notice" id="notice" hidden></div>
+        <div class="opts" id="opts"></div>
+        <div class="fbk" id="fbk" role="status" hidden></div>
+      </div>
+      <div class="ctl"><button class="ghost" id="btnPrev" type="button">◀ Câu trước</button><button class="ghost" id="btnHint" type="button">💡 Gợi ý</button><button class="gold" id="btnNext" type="button">Để sau ↷</button></div>
+    </section>
+  </div>
+  <section class="cars" id="cars"></section>
+</main>
+
+<main id="finish" hidden>
+  <div class="fin">
+    <div class="trophy" id="fCup">🏆</div><h1 id="fTitle"></h1><p id="fText"></p>
+    <div class="nums" id="fNums"></div>
+    <div id="fCham"></div>
+    <div id="fRank"></div>
+    <h2>Kết quả từng chặng</h2><div id="fStage"></div>
+    <div class="fbtns"><button class="gold" id="btnRepair" type="button">🔧 Vòng sửa xe: làm lại câu sai</button><button class="ghost" id="btnReview" type="button">🔎 Xem lại mọi câu</button><button class="ghost" id="btnAgain" type="button">↻ Đua lại</button><button class="ghost" id="btnHome2" type="button">⌂ Đổi cách chơi</button><a class="ghost" id="veCua2" href="../index.html#/de">← Chọn đề khác</a></div>
+    <h2>Câu cần xem lại</h2><div id="rv"></div>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script src="../mat-khau.js?v=ff9b5abc"></script>
+<script src="../linhvat.js?v=110d0eea"></script>
+<script src="../data/lop3/de-ck1.js?v=7aff2bde"></script>
+<script src="../data/lop3/de-ck1-toan.js?v=b2c35e28"></script>
+<script src="../data/lop3/de-ck1-tv.js?v=8b2ebec6"></script>
+<script src="../data/lop3/de-on-them.js?v=f4cc08c3"></script>
+<script src="../data/lop3/de-smath.js?v=39e87682"></script>
+<script src="../data/lop3/de-ky-toan.js?v=ab13cf5d"></script>
+<script src="../data/lop3/de-ky-tv.js?v=30d46a37"></script>
+<script src="../data/lop3/de-nang-cao.js?v=b507ac07"></script>
+<script src="chuyen-de.js?v=f3bfe5b9"></script>
+<script src="may-dua.js?v=135262eb"></script>
+</body>
+</html>
