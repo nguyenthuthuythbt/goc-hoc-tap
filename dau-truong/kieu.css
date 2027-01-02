@@ -222,6 +222,32 @@ html.big #play{--fs:clamp(26px,2.75vw,40px)}
 .rv-empty{color:#bfdceb;margin:4px 0}.rv-pick{margin-top:10px;color:#a3e635;font-weight:700}
 #btnStart:disabled{opacity:.45;cursor:not-allowed}
 .rv-hint{margin:14px 0 -6px;text-align:center;font-weight:800;color:#ffe066}
+/* ===== GÓP Ý 16 (2/1/2027): câu có bài đọc chia đôi màn hình: nửa trên là đường đua (50%), nửa dưới là bài đọc + câu hỏi ===== */
+@media(min-width:1000px){
+ body.playing #play .arena.read.peek{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"track track" "passage quiz"}
+ #play .arena.read.peek .track{display:block}
+}
+/* GÓP Ý 16: nửa dưới gọn lại để thấy đủ lời dẫn, câu hỏi và 4 phương án */
+@media(min-width:1000px){
+ #play .arena.read.peek #qTag span,#play .arena.read.peek .tag{font-size:calc(.5*var(--fs));padding:3px 12px}
+ #play .arena.read.peek .ins{font-size:calc(.56*var(--fs));line-height:1.35;padding:5px 12px;margin:5px 0 7px;border-left-width:6px}
+ #play .arena.read.peek .qt{font-size:calc(.86*var(--fs)*var(--k,1));line-height:1.3;margin-bottom:calc(8px*var(--k,1))}
+ #play .arena.read.peek .opts{gap:calc(8px*var(--k,1))}
+ #play .arena.read.peek .op{font-size:calc(.78*var(--fs)*var(--k,1));min-height:calc(1.45*var(--fs)*var(--k,1));padding:calc(5px*var(--k,1)) 12px;gap:10px;border-radius:12px}
+ #play .arena.read.peek .op b{width:calc(1.3*var(--fs)*var(--k,1));height:calc(1.3*var(--fs)*var(--k,1));font-size:calc(.78*var(--fs)*var(--k,1));border-radius:9px}
+ #play .arena.read.peek .ctl button{font-size:calc(.58*var(--fs));padding:6px 14px}
+ #play .arena.read.peek #pt{font-size:calc(.84*var(--fs));line-height:1.5}
+ #play .arena.read.peek .passage h3{font-size:calc(.58*var(--fs))}
+}
+@media(min-width:1000px) and (max-height:850px){
+ #play .arena.read.peek .ins{font-size:calc(.46*var(--fs));padding:3px 10px;margin:3px 0 4px}
+ #play .arena.read.peek .qt{font-size:calc(.72*var(--fs)*var(--k,1));margin-bottom:5px}
+ #play .arena.read.peek .opts{gap:5px}
+ #play .arena.read.peek .op{font-size:calc(.66*var(--fs)*var(--k,1));min-height:calc(1.15*var(--fs)*var(--k,1));padding:3px 10px}
+ #play .arena.read.peek .op b{width:calc(1.05*var(--fs));height:calc(1.05*var(--fs));font-size:calc(.66*var(--fs))}
+ #play .arena.read.peek .ctl button{padding:4px 12px}
+ #play .arena.read.peek .passage h3,#play .arena.read.peek .passage button{font-size:calc(.5*var(--fs))}
+}
 
 /* ===== PHẦN THÊM CHO ĐẤU TRƯỜNG LỚP 3 ===== */
 .tools{align-items:center}.ve-app{display:grid;place-items:center;height:42px;padding:0 13px;border-radius:12px;background:#ffffff16;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}.ve-app:hover{background:#ffffff2e}
@@ -267,3 +293,24 @@ body.playing .ve-app{display:none}
 @media(max-width:999px){.ct-car{top:16.5%;font-size:clamp(.8rem,3.4vw,1.7rem)}}
 /* điện thoại: nhãn "DỪNG · TRẢ LỜI" xuống dưới, khỏi che tên chặng */
 @media(max-width:600px){.chase-status{top:48px!important}}
+/* 2/1/2027: câu có bài đọc chia đôi 50-50 (theo skill mới). Màn hình thấp: dồn ô chặng thành một hàng, bỏ dòng nhắc "Đọc thầm…" để chữ câu hỏi vẫn to */
+@media(min-width:1000px) and (max-height:850px){
+ #play:has(.arena.read.peek) #nav .seg{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}#play:has(.arena.read.peek) #nav .seg h4{margin:0}#play:has(.arena.read.peek) #nav .dots{flex:1 1 auto;margin:0}
+ #play .arena.read.peek .ins{display:none}
+ #play .arena.read.peek .quiz{padding:6px 14px 8px;border-top-width:5px}#play .arena.read.peek .passage{padding-top:8px;padding-bottom:8px}
+ #play .arena.read.peek .qhead{margin-bottom:4px}#play .arena.read.peek #qTag span,#play .arena.read.peek .tag{font-size:calc(.44*var(--fs));padding:1px 10px}
+ #play .arena.read.peek .qt{font-size:calc(.86*var(--fs)*var(--k,1))}#play .arena.read.peek .op{font-size:calc(.8*var(--fs)*var(--k,1))}
+ #play .arena.read.peek .ctl{padding-top:5px}#play .arena.read.peek .passage button{padding:2px 12px;min-height:0}
+}
+/* câu xếp nhóm cạnh bài đọc: các nút nằm một hàng cho đỡ phải cuộn */
+@media(min-width:1000px){#play .arena.read.peek .muc-nhom>b{flex:1 1 auto}#play .arena.read.peek .nut-nhom{flex:0 1 auto;gap:6px}#play .arena.read.peek .nn{font-size:calc(.74*var(--fs)*var(--k,1));padding:calc(.16*var(--fs)*var(--k,1)) 9px}#play .arena.read.peek .opts.them{gap:5px}}
+/* chơi nhiều đội: thẻ đội đã chiếm phần dưới, nên đường đua nhường chỗ để luôn thấy đủ A B C D */
+@media(min-width:1000px) and (max-height:1000px){
+ #play .arena.read.peek.party .ins{display:none}#play .arena.read.peek.party .quiz{padding:6px 14px 8px;border-top-width:5px}
+ #play .arena.read.peek.party #qTag span,#play .arena.read.peek.party .tag{font-size:calc(.44*var(--fs));padding:1px 10px}
+ body.playing #play .arena.read.peek.party{grid-template-rows:minmax(0,44fr) minmax(0,56fr)!important}
+}
+@media(min-width:1000px) and (max-height:800px){
+ body.playing #play .arena.read.peek.party{grid-template-rows:minmax(0,27fr) minmax(0,73fr)!important}
+ #play .arena.read.peek.party .qhead{display:none}#play .arena.read.peek.party .ctl button{padding:2px 12px}
+}
