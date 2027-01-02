@@ -447,7 +447,7 @@
     baiTap(b, d, id, xong) {
       return [...(d.videoNangCao || []).map(([ten, src]) => el("div", { class: "khung" }, el("h3", null, ten), el("video", { class: "phim", controls: true, playsinline: true, preload: "metadata", src, poster: src.replace(".mp4", ".jpg") }))), ...d.baiTap.map((t, n) => el("div", { class: "khung" }, el("h3", null, `${t.icon} ${t.ten}`), el("p", null, el("b", null, t.yeuCau)),
         el("ul", null, t.goiY.map((g) => el("li", null, g))),
-        t.canh ? canhTimSo(t, xong) : t.cham ? baiViet(t, n, id, xong) : t.cau ? boCau(t.cau, { khoa: `${id}:baiTap${n}`, xongHet: xong }) : [/nói|kể|đọc|giới thiệu|đóng vai|hỏi|trao đổi|chia sẻ|hát/i.test(t.ten + " " + t.yeuCau) && window.MIC.khung(el, keu), danhDau(t.kiem, xong)]))];
+        t.canh ? canhTimSo(t, xong) : t.cham ? baiViet(t, n, id, xong) : t.cau ? boCau(t.cau, { khoa: `${id}:baiTap${n}`, xongHet: xong }) : [t.ve && t.ve(el, xong, keu), /nói|kể|đọc|giới thiệu|đóng vai|hỏi|trao đổi|chia sẻ|hát/i.test(t.ten + " " + t.yeuCau) && window.MIC.khung(el, keu), danhDau(t.kiem, xong)]))];
     },
     troChoi(b, d, id, xong) { const g = d.troChoi.khung; return [g && el("div", { class: "khung" }, el("h3", null, g.ten), el("p", null, el("a", { class: "choi-to", href: g.src, target: "_blank", rel: "noopener" }, "⛶ Mở to màn hình để chơi")), el("iframe", { class: "game-khung", src: g.src, title: g.ten, loading: "lazy" })), latThe(d.troChoi.latThe, xong), thaDieu(d.troChoi.thaDieu, xong, id), d.troChoi.banBong && window.SIM.banBong(el, keu, xong)].filter(Boolean); },
     thuThach(b, d, id, xong) { return [window.SIM.thuThach(d.thuThach, { el, boCau, id, doc, ghi, keu, xong })]; },
@@ -549,10 +549,11 @@
       if (b) return { ...b, mon: m.ten, m, soTap: t + 1, tap: t + 1, tenTap: m.tap[t].ten, chuDe: cd.ten };
     }
   }
+  const tenSo = (b) => b.nhan || (isNaN(b.so) ? "Ôn tập" : "Bài " + b.so); // "Bài 3", "Tuần 3", "Chủ đề 3"
   const baiCua = (m) => m.tap.flatMap((t) => t.chuDe.flatMap((c) => c.bai));
 
   // mỗi môn một bạn cú, theo thứ tự trong window.MON (ảnh img/cu-mon-1…6.jpg)
-  const CU_MON = [["cu-mon-4", "#1f8fe0"], ["cu-mon-2", "#e0432f"], ["cu-mon-6", "#1f9a58"], ["cu-mon-5", "#7a3fd0"], ["cu-mon-3", "#e8820c"], ["cu-mon-1", "#d63b7c"], ["cu-am-nhac", "#2a6fb0"]];
+  const CU_MON = [["cu-mon-4", "#1f8fe0"], ["cu-mon-2", "#e0432f"], ["cu-mon-6", "#1f9a58"], ["cu-mon-5", "#7a3fd0"], ["cu-mon-3", "#e8820c"], ["cu-mon-1", "#d63b7c"], ["cu-am-nhac", "#2a6fb0"], ["cu-mi-thuat", "#d9480f"], ["cu-trai-nghiem", "#5f7f00"], ["cu-the-chat", "#0b7f96"]];
   // ⭐ = số phần bài đã làm xong; một môn cứ 3 phần được 1 ngôi sao, nhiều nhất 3
   const phanXong = (m) => baiCua(m).reduce((n, b) => n + PHAN.filter((p) => doc(`${b.id}:xong:${p[0]}`)).length, 0);
   function trangChu() {
@@ -590,7 +591,7 @@
 
   // ---------- ổ khoá bài (khoa.js) ----------
   // 25/12: mở sẵn học kì 1 và đề kì 1 trên mọi máy. Môn chỉ có một sách "Cả năm" thì học kì 1 = các bài đầu, tới số ghi ở HET_KY1.
-  const HET_KY1 = { tnxh: 17, "tin-hoc": 9, "cong-nghe": 6, "dao-duc": 6 };
+  const HET_KY1 = { tnxh: 17, "tin-hoc": 9, "cong-nghe": 6, "dao-duc": 6, "mi-thuat": 5, "trai-nghiem": 18, "the-chat": 8 };
   const MO_SAN = new Set([
     ...window.MON.flatMap((m) => m.tap[0].chuDe.flatMap((c) => c.bai).filter((b) => m.tap.length > 1 || b.so <= (HET_KY1[m.ma] || 0)).map((b) => b.id)),
     ...window.DE_THI.filter((d) => ["gk1", "ck1"].includes(d.ky || "ck1")).map((d) => "de:" + d.id)
@@ -598,7 +599,7 @@
   const KHOA = window.taoKhoa({ el, nut, doc, ghi, veLai: () => dinhTuyen(), moSan: (k) => MO_SAN.has(k) || k.startsWith("ta:hk1/") });
   window.KHOA = KHOA;
   const nhomKhoa = () => [
-    ...window.MON.flatMap((m) => m.tap.map((t, i) => ({ ten: `${m.icon} ${m.ten}${m.tap.length > 1 ? " · " + t.ten : ""}`, muc: t.chuDe.flatMap((c) => c.bai).filter((b) => window.BAI_HOC[b.id]).map((b) => [b.id, `Bài ${b.so}: ${b.ten}`]) }))),
+    ...window.MON.flatMap((m) => m.tap.map((t, i) => ({ ten: `${m.icon} ${m.ten}${m.tap.length > 1 ? " · " + t.ten : ""}`, muc: t.chuDe.flatMap((c) => c.bai).filter((b) => window.BAI_HOC[b.id]).map((b) => [b.id, `${b.nhan || "Bài " + b.so}: ${b.ten}`]) }))),
     ...[...new Set(window.DE_THI.map((d) => d.mon))].map((mon) => ({ ten: `🏆 Đề ${mon}`, muc: window.DE_THI.filter((d) => d.mon === mon).map((d) => ["de:" + d.id, d.ten]) })),
     ...(window.TIENG_ANH || []).map((g) => ({ ten: `🔤 ${CH.tiengAnh} · ${g.ten}`, muc: g.bai.map((b) => [maTA(b), b.ten]) }))
   ].filter((g) => g.muc.length);
@@ -614,8 +615,11 @@
     "tin-": "💬|⚙️|🖥️|💻|⌨️|🌐|🗃️|🌲|📁|🔐|📽️|🦋|🖱️|📋|🔀|🤖",
     "cn-": "🌿|💡|🌀|📻|📺|⚠️|✂️|📐|🚦|🚗",
     "dd-": "🇻🇳|⭐|🏘️|🔎|🤞|✅|🪞|🕊️|🚶|🚌",
-    "an-": "🥁|🇻🇳|🏫|🌄|⭐|🎻|🌈|🐦|🐬|🏆"
-  }).flatMap(([tien, ds]) => ds.split("|").map((h, i) => [tien + (i + 1), h])).concat([["1-on9", "🏅"], ["1-on18", "🏆"]]));
+    "an-": "🥁|🇻🇳|🏫|🌄|⭐|🎻|🌈|🐦|🐬|🏆",
+    "mt-": "🎨|👘|🌈|🧊|🧵|💐|🏞️|👵|🏠|🚦",
+    "hdtn-": "🪞|⚽|🌟|📖|⏰|📒|👕|🛒|🏫|💞|🧣|👩‍🏫|🗄️|🖍️|🪺|🧹|🧶|💌|💼|💡|🍳|🥬|🍚|🍜|🏮|🧥|🦽|🏞️|📣|🏭|🌳|👩‍⚕️|👷|🦺|🏆",
+    "tc-": "🚩|↔️|⭕|🥁|🙆|🦵|🤸|🚧|〽️|⛰️|🏐|🤾|🏀|⛹️|🤲|🗑️|🫧|👐|🦶|🏊"
+  }).flatMap(([tien, ds]) => ds.split("|").map((h, i) => [tien + (i + 1), h])).concat([["1-on9", "🏅"], ["1-on18", "🏆"], ["tc-0", "🌤️"]]));
   // mỗi chủ đề một màu, lần lượt theo dải này
   const MAU = ["#1f74dd", "#e06900", "#12964a", "#7b3fd4", "#d62f74", "#0a848c", "#d23c2a"];
   const mauMon = (m) => CU_MON[window.MON.indexOf(m) % CU_MON.length] || CU_MON[0];
@@ -632,7 +636,7 @@
   function theCua(b, icon) {
     const co = !!window.BAI_HOC[b.id], diem = doc(b.id + ":kiemTra"), k = co && KHOA.khoa(b.id), xong = xongBai(b);
     const dangHoc = PHAN.some((p) => doc(`${b.id}:xong:${p[0]}`));
-    return theBai({ href: "#/bai/" + b.id, so: isNaN(b.so) ? "Ôn tập" : "Bài " + b.so, ten: b.ten, hinh: HINH[b.id] || icon, khoa: k, soan: !co, xong: co && !k && xong,
+    return theBai({ href: "#/bai/" + b.id, so: tenSo(b), ten: b.ten, hinh: HINH[b.id] || icon, khoa: k, soan: !co, xong: co && !k && xong,
       phu: [b.tuan && "Tuần " + b.tuan, b.trang && "Trang " + b.trang].filter(Boolean).join(" · "),
       nhan: k ? "🔒 Đang khoá" : diem != null ? `⭐ ${diem}/10` : xong ? "⭐ Đã xong" : dangHoc ? "▶ Học tiếp" : co ? "▶ Vào học" : "Đang soạn" });
   }
@@ -666,7 +670,7 @@
     const xong = tat.filter(xongBai).length;
     app.replaceChildren(...[
       dauMon({ ve: "← Các môn", ten: `${m.ten} ${m.lop}`, anh, mau, xong, tong: tat.length, chu: `Đã xong ${xong} / ${tat.length} bài`,
-        tiep: tiep && el("a", { class: "hoc-tiep", href: "#/bai/" + tiep.id }, tiep.id === cuoi || PHAN.some((p) => doc(`${tiep.id}:xong:${p[0]}`)) ? "▶ Học tiếp" : "▶ Vào học", el("small", null, `${isNaN(tiep.so) ? "" : `Bài ${tiep.so}: `}${tiep.ten}`)) }),
+        tiep: tiep && el("a", { class: "hoc-tiep", href: "#/bai/" + tiep.id }, tiep.id === cuoi || PHAN.some((p) => doc(`${tiep.id}:xong:${p[0]}`)) ? "▶ Học tiếp" : "▶ Vào học", el("small", null, `${isNaN(tiep.so) ? "" : tenSo(tiep) + ": "}${tiep.ten}`)) }),
       m.tap.length > 1 && el("div", { class: "chon-tap", style: "--m:" + mau }, m.tap.map((x, i) => el("button", { type: "button", class: i === t ? "on" : "", "aria-pressed": String(i === t), onclick: () => trangMon(m, i) }, `${i ? "📗" : "📘"} ${x.ten}`))),
       el("div", { class: "cac-chu-de" }, m.tap[t].chuDe.map((cd, i) => chuDe(cd.ten, cd.icon, i, [...cd.bai.map((b) => theCua(b, cd.icon)),
         cd.onTap && theBai({ so: "Ôn tập", ten: cd.onTap.ten, phu: `Tuần ${cd.onTap.tuan} · Trang ${cd.onTap.trang}`, hinh: "🏅", soan: true, nhan: "Đang soạn" })].filter(Boolean))))
@@ -678,7 +682,7 @@
     if (!b) return trangChu();
     const d = window.BAI_HOC[id];
     const dau = [el("div", { class: "bia" }, el("img", { src: "img/cu-dau.jpg", alt: "" }), el("div", null,
-      el("small", null, `${b.mon} · ${b.chuDe}${b.tuan ? " · Tuần " + b.tuan : ""}`), el("h1", null, `Bài ${b.so}: ${b.ten}`)),
+      el("small", null, `${b.mon} · ${b.chuDe}${b.tuan ? " · Tuần " + b.tuan : ""}`), el("h1", null, `${b.nhan || "Bài " + b.so}: ${b.ten}`)),
       el("a", { class: "ve", href: duongMon(b.m) }, `← ${b.mon}`))];
     if (!d) {
       app.replaceChildren(...dau, el("div", { class: "khung" },
@@ -687,7 +691,7 @@
         el("p", null, b.sach ? el("a", { href: linkSach(b), target: "_blank", rel: "noopener" }, `Mở sách trang ${b.trang} ↗`) : `Sách giáo khoa trang ${b.trang}`)));
       return;
     }
-    if (KHOA.khoa(id)) return KHOA.trangKhoa(app, id, `Bài ${b.so}: ${b.ten}`, duongMon(b.m));
+    if (KHOA.khoa(id)) return KHOA.trangKhoa(app, id, `${b.nhan || "Bài " + b.so}: ${b.ten}`, duongMon(b.m));
     if (d && d.cho && window.MAY) return window.MAY.taiBai(id, app, () => trangBai(id, phan)); // bản có máy chủ: tải riêng từng bài
     ghi("baiCuoi", id);
     const cac = PHAN.filter((p) => d[p[0]]);

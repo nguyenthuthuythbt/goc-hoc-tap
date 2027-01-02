@@ -2,7 +2,7 @@
 // Mỗi bài: [số, tên, trang]
 (function () {
   // sách: mã trang đọc trên taphuan; trang trong trình đọc = trang in + 1
-  const lamBai = (tien, sach) => ([so, ten, trang]) => ({ id: tien + so, so, ten, trang, sach });
+  const lamBai = (tien, sach) => ([so, ten, trang, nhan]) => ({ id: tien + so, so, ten, trang, sach, nhan });
   const mon = (ma, ten, icon, mau, tap) => ({ lop: 3, ma, ten, icon, mau, tap });
   const cd = (ten, icon, bai) => ({ ten, icon, bai });
 
@@ -26,6 +26,9 @@
   const th = lamBai("tin-", "sgk-tin-hoc-3.4698739161");
   const cn = lamBai("cn-", "sgk-cong-nghe-3.4698732122");
   const an = lamBai("an-", "");
+  const mt = lamBai("mt-", "sgk-mi-thuat-3.4698724767");
+  const tn3 = lamBai("hdtn-", "sgk-hoat-dong-trai-nghiem-3.4698751308");
+  const tc = lamBai("tc-", "sgk-giao-duc-the-chat-3.4698759404");
   const dd = lamBai("dd-", "sgk-dao-duc-3.4698713497");
 
   window.MON = [
@@ -94,6 +97,30 @@
       cd("Âm nhạc nước ngoài", "🌍", [[8,"Con chim non · Bài đọc nhạc số 4",47]].map(an)),
       cd("Vui đón hè", "☀️", [[9,"Hè về vui quá · Cá heo với âm nhạc",53]].map(an)),
       cd("Ôn tập", "⭐", [[10,"Ôn tập cuối năm",60]].map(an))
+    ]}]),
+    // 01/01/2027: ba môn còn thiếu so với bộ sách lớp 3. "nhan" = cách sách gọi (Chủ đề, Tuần, Bài đánh lại số theo từng chủ đề)
+    mon("mi-thuat", "Mĩ thuật", "🎨", "#d9480f", [{ ten: "Cả năm", chuDe: [
+      cd("Mĩ thuật 3", "🎨", [[1,"Em yêu mĩ thuật",5,"Chủ đề 1"],[2,"Hoa văn trên trang phục của một số dân tộc",8,"Chủ đề 2"],[3,"Màu sắc em yêu",14,"Chủ đề 3"],[4,"Vẻ đẹp của khối",22,"Chủ đề 4"],[5,"Một số vật liệu sử dụng trong thực hành, sáng tạo mĩ thuật",28,"Chủ đề 5"],[6,"Biết ơn thầy cô",34,"Chủ đề 6"],[7,"Cảnh vật quanh em",40,"Chủ đề 7"],[8,"Chân dung người thân trong gia đình",46,"Chủ đề 8"],[9,"Sinh hoạt trong gia đình",52,"Chủ đề 9"],[10,"An toàn giao thông",58,"Chủ đề 10"]].map(mt))
+    ]}]),
+    mon("trai-nghiem", "Hoạt động trải nghiệm", "🧭", "#6b8e00", [{ ten: "Cả năm", chuDe: [
+      cd("Tự giới thiệu về mình", "🪞", [[1,"Chân dung em",5,"Tuần 1"],[2,"Sở thích của em",8,"Tuần 2"],[3,"Ngôi sao của tôi, ngôi sao của bạn",10,"Tuần 3"],[4,"Đọc sách theo sở thích",13,"Tuần 4"]].map(tn3)),
+      cd("Nếp sống đẹp", "⏰", [[5,"Thời gian biểu của em",16,"Tuần 5"],[6,"Cuốn sổ nhắc việc",20,"Tuần 6"],[7,"Ứng xử với đồ cũ",22,"Tuần 7"],[8,"Người tiêu dùng thông minh",25,"Tuần 8"]].map(tn3)),
+      cd("Mái trường em yêu", "🏫", [[9,"Lớp học của em",28,"Tuần 9"],[10,"Bảo vệ tình bạn",31,"Tuần 10"],[11,"Phấn đấu trở thành đội viên",34,"Tuần 11"],[12,"Thầy cô trong mắt em",36,"Tuần 12"]].map(tn3)),
+      cd("Giữ gìn nhà cửa ngăn nắp, sạch đẹp", "🧹", [[13,"Tự sắp xếp đồ dùng ngăn nắp",39,"Tuần 13"],[14,"Góc học tập đáng yêu",42,"Tuần 14"],[15,"Nhà là tổ ấm",44,"Tuần 15"],[16,"Nhà sạch thì mát",46,"Tuần 16"]].map(tn3)),
+      cd("Gia đình yêu thương", "👨‍👩‍👧", [[17,"Đồ dùng của người thân",49,"Tuần 17"],[18,"Lá thư tri ân",52,"Tuần 18"],[19,"Lao động và thu nhập gia đình",55,"Tuần 19"],[20,"Tiết kiệm điện, nước trong gia đình",58,"Tuần 20"]].map(tn3)),
+      cd("Ăn uống an toàn, hợp vệ sinh", "🥗", [[21,"Bếp nhà em",61,"Tuần 21"],[22,"Ăn sạch",64,"Tuần 22"],[23,"Bên mâm cơm",68,"Tuần 23"],[24,"Ăn uống ngoài hàng quán",71,"Tuần 24"]].map(tn3)),
+      cd("Hoạt động vì cộng đồng", "🤝", [[25,"Truyền thống quê hương em",74,"Tuần 25"],[26,"Mùa đông ấm, mùa hè vui",77,"Tuần 26"],[27,"Giúp đỡ người khuyết tật",79,"Tuần 27"]].map(tn3)),
+      cd("Làm bạn với thiên nhiên", "🌳", [[28,"Quê hương em tươi đẹp",82,"Tuần 28"],[29,"Tuyên truyền bảo vệ thiên nhiên",85,"Tuần 29"],[30,"Môi trường kêu cứu",88,"Tuần 30"],[31,"Môi trường xanh",91,"Tuần 31"]].map(tn3)),
+      cd("Tìm hiểu thế giới nghề nghiệp", "👷", [[32,"Nghề em yêu thích",94,"Tuần 32"],[33,"Người lao động tương lai",97,"Tuần 33"],[34,"An toàn là bạn",100,"Tuần 34"]].map(tn3)),
+      cd("Tổng kết năm học", "🏆", [[35,"Hồ sơ trải nghiệm",103,"Tuần 35"]].map(tn3))
+    ]}]),
+    mon("the-chat", "Giáo dục thể chất", "🏃", "#0b8fa8", [{ ten: "Cả năm", chuDe: [
+      cd("Kiến thức chung", "🌤️", [[0,"Môi trường tập luyện có lợi, có hại",4,"Mở đầu"]].map(tc)),
+      cd("Đội hình đội ngũ", "🚩", [[1,"Biến đổi đội hình từ một hàng dọc thành hai, ba hàng dọc và ngược lại",8,"Bài 1"],[2,"Biến đổi đội hình từ một hàng ngang thành hai, ba hàng ngang và ngược lại",15,"Bài 2"],[3,"Biến đổi đội hình từ một vòng tròn thành hai vòng tròn và ngược lại",21,"Bài 3"],[4,"Động tác đi đều, đứng lại",26,"Bài 4"]].map(tc)),
+      cd("Bài tập thể dục", "🤸", [[5,"Động tác vươn thở, động tác tay",30,"Bài 1"],[6,"Động tác chân, động tác lườn, động tác bụng",34,"Bài 2"],[7,"Động tác phối hợp, động tác nhảy, động tác điều hoà",39,"Bài 3"]].map(tc)),
+      cd("Tư thế và kĩ năng vận động cơ bản", "🏃", [[8,"Di chuyển vượt qua chướng ngại vật trên đường thẳng",43,"Bài 1"],[9,"Di chuyển vượt qua chướng ngại vật trên đường gấp khúc",47,"Bài 2"],[10,"Di chuyển vượt qua chướng ngại vật trên địa hình",52,"Bài 3"],[11,"Tại chỗ tung – bắt bóng bằng hai tay",56,"Bài 4"],[12,"Di chuyển tung – bắt bóng bằng hai tay",60,"Bài 5"]].map(tc)),
+      cd("Thể thao tự chọn: Bóng rổ", "🏀", [[13,"Bài tập bổ trợ với bóng",64,"Bài 1"],[14,"Dẫn bóng theo hướng thẳng, dẫn bóng đổi hướng",69,"Bài 2"],[15,"Chuyền bóng bằng hai tay trước ngực",73,"Bài 3"],[16,"Phối hợp dẫn bóng – ném rổ bằng hai tay trước ngực",76,"Bài 4"]].map(tc)),
+      cd("Thể thao tự chọn: Bơi", "🏊", [[17,"Đạp đáy bể (hồ) bơi nhô đầu kết hợp thở trong nước",79,"Bài 1"],[18,"Khua tay trong nước",83,"Bài 2"],[19,"Đập chân trong nước",87,"Bài 3"],[20,"Đập chân, khua tay di chuyển trong nước",91,"Bài 4"]].map(tc))
     ]}])
   ];
 })();
